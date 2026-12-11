@@ -47,7 +47,8 @@ window.REALSKIN=(function(){
  /* zona de la foto en coordenadas del tablero (fracciones) */
  const Z=(g,fx,fy,flip)=>({x:(flip?-1:1)*(g.x0+fx*g.w),y:g.y0+fy*g.h});
  function body(c,r,o){
-  const g=geo(c.t);if(!g)return null;if(c.t==='sw4'||c.t==='box')return null;
+  if(c.t==='box')return caja(c);
+  const g=geo(c.t);if(!g)return null;if(c.t==='sw4')return null;
   const flip=c.t==='sw3'&&c.flip,bk=!!o.bk,AC=!!o.AC;let s='';
   /* cables cortos detrás de la pieza, del tornillo al borne */
   (c.defs||[]).forEach(d=>{const a=pin(g,0,d.k,flip);if(a)s+=lead(a,d,g.p.out,leadCol(g.p,c,d,AC))});
@@ -80,11 +81,24 @@ window.REALSKIN=(function(){
   }
   return s;
  }
+ /* caja de empalme octogonal de chapa galvanizada, con una bornera por fila (L, N, PE) */
+ function caja(c){
+  const w=c.w||280,h=c.rows.length*58+54,k=h*.24,X=w/2,Y=h/2,oct=(x,y,q)=>`M${n(-x+q)} ${n(-y)}H${n(x-q)}L${n(x)} ${n(-y+q)}V${n(y-q)}L${n(x-q)} ${n(y)}H${n(-x+q)}L${n(-x)} ${n(y-q)}V${n(-y+q)}Z`;
+  let s=`<path d="${oct(X,Y,k)}" fill="#000" opacity=".35" transform="translate(3 6)" filter="url(#fB3)"/><path d="${oct(X,Y,k)}" fill="url(#rlMet)" stroke="#5b636c" stroke-width="2"/><path d="${oct(X-12,Y-12,k-5)}" fill="#3a4047" stroke="#262a2f" stroke-width="2"/>`;
+  [[-X*.45,-Y+6],[X*.45,-Y+6],[-X*.45,Y-6],[X*.45,Y-6]].forEach(([x,y])=>{s+=`<ellipse cx="${n(x)}" cy="${n(y)}" rx="13" ry="4" fill="#4a5058"/>`});
+  [[-X+28,-Y+28],[X-28,-Y+28],[-X+28,Y-28],[X-28,Y-28]].forEach(([x,y])=>{s+=`<circle cx="${n(x)}" cy="${n(y)}" r="5" fill="#b9c0c8" stroke="#6b737c"/><path d="M${n(x-3)} ${n(y)}h6" stroke="#5b636c" stroke-width="1.4"/>`});
+  const col={L:'#7a3f17',N:'#2671c9',PE:'#2f9d3e'};
+  c.rows.forEach((row,ri)=>{const y=(ri-(c.rows.length-1)/2)*58,half=(row.t.length-1)*31+24;
+   s+=`<rect x="${n(-half)}" y="${n(y-15)}" width="${n(half*2)}" height="30" rx="5" fill="#e6e1d3" stroke="#a9a28f"/><rect x="${n(-half)}" y="${n(y-15)}" width="${n(half*2)}" height="5" rx="2" fill="${col[row.role]||'#888'}"/>`;
+   for(let i=0;i<row.t.length-1;i++){const x=(i-(row.t.length-1)/2)*62+31;s+=`<rect x="${n(x-6)}" y="${n(y-4)}" width="12" height="8" rx="2" fill="#c9a24a" stroke="#8a6a24" stroke-width=".8"/>`}
+   s+=`<text class="rm" x="${n(-X+30)}" y="${n(y+5)}" style="fill:${row.role==='L'?'#e3a36c':row.role==='N'?'#8fc4ff':'#7fe08f'}">${row.label}</text>`});
+  return s;
+ }
  /* posición del agujero del tomacorriente, para enchufar la ficha */
  function plugHole(c){const g=geo('toma'),z=Z(g,.5,.32);return{x:c.fx+0,dx:z.x,dy:z.y+4}}
  /* geometría del rótulo y del área para tocar la pieza */
  function lab(t){const p=P[t];if(!p)return null;return{ty:p.ty,hy:p.hy,hh:p.hh}}
- const DEFS=`<linearGradient id="rlBand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient><radialGradient id="rlGlow"><stop offset="0" stop-color="#fff3b0" stop-opacity=".95"/><stop offset=".35" stop-color="#ffd25a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb020" stop-opacity="0"/></radialGradient>`+
+ const DEFS=`<linearGradient id="rlMet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c3cad2"/><stop offset=".5" stop-color="#8d969f"/><stop offset="1" stop-color="#b1b8c0"/></linearGradient><linearGradient id="rlBand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient><radialGradient id="rlGlow"><stop offset="0" stop-color="#fff3b0" stop-opacity=".95"/><stop offset=".35" stop-color="#ffd25a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb020" stop-opacity="0"/></radialGradient>`+
   `<pattern id="realp" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="#2c3137"/><circle cx="14" cy="14" r="3.2" fill="#15181c"/><circle cx="14.6" cy="14.8" r="3.2" fill="none" stroke="#464d55" stroke-width=".8"/></pattern>`;
  /* lugar que ocupa cada pieza (foto + rótulo), para encuadrar el tablero en el teléfono y al arrastrar */
  const EXT={sw:[-64,64,-62,80],sw3:[-64,64,-62,82],lamp:[-64,64,-66,80],buz:[-64,64,-62,82],dcm:[-66,84,-58,92],cal:[-64,64,-34,66],rod:[-44,44,-56,116],src:[-60,64,-86,124],toma:[-64,64,-78,116],bat:[-56,56,-76,138],led:[-64,64,-48,72]};
