@@ -11,6 +11,7 @@ async function run(){const R=window.REDES,ids=(P.get('c')||'').split(',').filter
  for(const id of L){const errs=[];await new Promise(res=>{f.onload=res;f.src='circuito-redes.html?c='+id+'&real=1'+(mov?'&movil=1':'')});
   const w=f.contentWindow,d=f.contentDocument;w.addEventListener('error',e=>errs.push('ERR '+e.message));const ce=w.console.error;w.console.error=(...a)=>{errs.push('CE '+a.join(' '));ce.apply(w.console,a)};
   await wait(500);[...d.querySelectorAll('img,image')].forEach(im=>{const h=im.getAttribute('href')||im.src;if(im.tagName==='IMG'&&im.complete&&!im.naturalWidth)errs.push('IMG '+h)});
+  const emp=[...d.querySelectorAll('button')].find(b=>/Empezar/.test(b.textContent)&&b.offsetParent);if(emp){emp.click();await wait(400)}
   const sol=[...d.querySelectorAll('button')].find(b=>/Ver soluci/.test(b.textContent)&&b.offsetParent);if(sol){sol.click();await wait(700)}
   const g=[...d.querySelectorAll('#gComps g[data-c]')].map(e=>{const im=e.querySelector('image');const r=(im||e).getBoundingClientRect();return{id:e.dataset.c,r,img:!!im}});
   const ov=[];for(let i=0;i<g.length;i++)for(let j=i+1;j<g.length;j++){const a=g[i].r,c=g[j].r;if(Math.min(a.right,c.right)-Math.max(a.left,c.left)>4&&Math.min(a.bottom,c.bottom)-Math.max(a.top,c.top)>4)ov.push(g[i].id+'/'+g[j].id)}
