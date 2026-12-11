@@ -57,7 +57,10 @@ const REGLAS=[[/guardamotor/i,'guardamotor'],[/termomagn/i,'termomagnetica'],[/d
  [/bornera|riel din/i,'bornera']];
 const porTitulo=t=>{if(!t)return null;for(const[r,id]of REGLAS)if(r.test(t))return id;return null};
 function porParte(id,partes){if(!id||!partes)return null;const p=partes[id];let r=p&&porTitulo(p.t);if(r)return r;
- const base=String(id).replace(/[a-z]+$/,'');if(base&&base!==id&&partes[base])r=porTitulo(partes[base].t);return r||porTitulo(String(id))}
+ const base=String(id).replace(/[a-z]+$/,'');if(base&&base!==id&&partes[base])r=porTitulo(partes[base].t);if(r)return r;
+ /* otra pieza con la misma designación (por ejemplo «F2 · NA» toma el dibujo de «F2 · Relé térmico») */
+ const m=p&&/^\s*([A-Z]+\d+)\s*·/.exec(p.t);if(m)for(const k in partes){const q=partes[k];if(k!==id&&q&&q.t&&q.t.trim().startsWith(m[1]+' ')){r=porTitulo(q.t);if(r)return r}}
+ return porTitulo(String(id))}
 /* páginas de componentes (componente.html?c=...) */
 const COMP={contactor:['contactor'],termico:['rele-termico'],guardamotor:['guardamotor'],pulsadores:['pulsador-marcha','pulsador-parada','parada-emergencia','selectora'],
  temporizador:['temporizador','rele-auxiliar'],termomagnetica:['termomagnetica'],diferencial:['diferencial']};
