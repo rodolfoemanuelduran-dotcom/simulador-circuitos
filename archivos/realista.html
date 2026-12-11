@@ -24,6 +24,7 @@ header::-webkit-scrollbar{display:none}
 .info[hidden],.msg[hidden]{display:none}
 .giro{position:absolute;top:8px;right:8px;padding:6px 10px;border-radius:10px;background:#000a;font-size:.74rem;pointer-events:none}
 @media (orientation:landscape){.giro{display:none}}
+@media (max-width:640px){header{flex-wrap:wrap;overflow:visible;row-gap:5px}.ttl{order:-1;flex:1 1 calc(100% - 50px)}.cols{order:1;flex:1 1 100%;justify-content:center}.cols button{width:30px;height:30px}.ib{order:2;flex:1 1 0;min-width:0;padding:0 4px;height:38px}#bVolver{order:-2;flex:0 0 40px}}
 .sheet{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#04101bcc;padding:14px}.sheet[hidden]{display:none}
 .card{width:min(460px,100%);max-height:100%;overflow:auto;padding:16px 18px;border-radius:18px;background:var(--p);border:1px solid #79d9f1}
 .card h2{margin:0 0 6px;font-size:1.05rem}.card p{margin:6px 0;color:var(--mu)}.card li{margin:4px 0;color:var(--mu)}.card button{margin-top:8px;padding:8px 14px;border-radius:10px;border:1px solid #fff;background:#eaf8ff;color:#06101c;font-weight:700;cursor:pointer}
