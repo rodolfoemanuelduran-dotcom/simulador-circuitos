@@ -192,7 +192,11 @@ const D=window.REDES,$=s=>document.querySelector(s),svg=$('#board'),gW=$('#gWire
 const params=new URLSearchParams(location.search);
 /* problema generado: gen=<json> o gen=@clave (la clave apunta a un problema guardado en localStorage: URL corta) */
 /* un problema que llega por la dirección o por lo guardado solo se acepta si tiene la forma esperada */
-const specOk=o=>!!o&&typeof o==='object'&&!Array.isArray(o)&&typeof o.title==='string'&&Array.isArray(o.comps)&&o.comps.length>0&&o.comps.length<40&&o.comps.every(c=>c&&typeof c==='object'&&typeof c.id==='string'&&typeof c.t==='string')&&Array.isArray(o.sol)&&o.sol.every(p=>Array.isArray(p)&&p.length===2&&typeof p[0]==='string'&&typeof p[1]==='string');
+/* El problema llega por el enlace (?gen=), así que cualquiera puede armar uno: se aceptan solo nombres cortos de letras y números,
+   tipos de componente conocidos y textos sin caracteres de código. Si no, alguien podría meter código en la página con un enlace. */
+const GEN_TIPOS=['bat','box','buz','cal','dcm','fuse','lamp','led','motor','res','rod','src','string','sw','sw3','sw4','toma'],GEN_ID=/^[A-Za-z][A-Za-z0-9_]{0,15}$/,GEN_BORNE=/^[A-Za-z][A-Za-z0-9_]{0,15}\.[A-Za-z0-9_]{1,8}$/;
+const genTextosOk=(v,d=0)=>d<8&&(typeof v==='string'?v.length<=600&&!/[<>"'`]/.test(v):typeof v==='number'?Number.isFinite(v):v===null||typeof v==='boolean'||(Array.isArray(v)?v.length<=60&&v.every(x=>genTextosOk(x,d+1)):typeof v==='object'&&Object.keys(v).every(k=>GEN_ID.test(k)&&genTextosOk(v[k],d+1))));
+const specOk=o=>!!o&&typeof o==='object'&&!Array.isArray(o)&&typeof o.title==='string'&&Array.isArray(o.comps)&&o.comps.length>0&&o.comps.length<40&&o.comps.every(c=>c&&typeof c==='object'&&typeof c.id==='string'&&GEN_ID.test(c.id)&&GEN_TIPOS.includes(c.t))&&Array.isArray(o.sol)&&o.sol.every(p=>Array.isArray(p)&&p.length===2&&GEN_BORNE.test(p[0])&&GEN_BORNE.test(p[1]))&&genTextosOk(o);
 let GENSC=null,specMala=false;try{const gp=params.get('gen');if(gp){const o=JSON.parse(gp[0]==='@'?localStorage.getItem('sim-gen-'+gp.slice(1)):gp);if(specOk(o))GENSC=o;else specMala=true}}catch{specMala=true}
 const idMalo=!GENSC&&!!params.get('c')&&!D.items[params.get('c')];
 const sc=GENSC||D.items[params.get('c')]||D.items[D.order[0]];
@@ -445,7 +449,7 @@ function diagnose0(sim){
 }
 
 /* ---------- dibujo ---------- */
-const esc=s=>String(s).replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 function wirePath(a,b,rev){const A=tp(a),B=tp(b),d=Math.hypot(A.x-B.x,A.y-B.y),k=Math.max(40,Math.min(170,d*.4));let p=[A,{x:A.x+A.dx*k,y:A.y+A.dy*k},{x:B.x+B.dx*k,y:B.y+B.dy*k},B];if(rev)p.reverse();return'M'+p[0].x.toFixed(1)+' '+p[0].y.toFixed(1)+' C'+p[1].x.toFixed(1)+' '+p[1].y.toFixed(1)+' '+p[2].x.toFixed(1)+' '+p[2].y.toFixed(1)+' '+p[3].x.toFixed(1)+' '+p[3].y.toFixed(1)}
 function wireMid(a,b){const A=tp(a),B=tp(b),d=Math.hypot(A.x-B.x,A.y-B.y),k=Math.max(40,Math.min(170,d*.4)),c1={x:A.x+A.dx*k,y:A.y+A.dy*k},c2={x:B.x+B.dx*k,y:B.y+B.dy*k};return{x:(A.x+3*c1.x+3*c2.x+B.x)/8,y:(A.y+3*c1.y+3*c2.y+B.y)/8}}
 const lead=(a,b)=>`<line x1="${a}" y1="0" x2="${b}" y2="0" class="ld" stroke-width="5" stroke-linecap="round"/>`;
