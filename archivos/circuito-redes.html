@@ -132,13 +132,14 @@ table.tt{margin-top:6px}table.tt th,table.tt td{text-align:center;padding:3px 3p
 <div id="mvbar" class="mvbar" hidden>
  <button id="mvBack" aria-label="Salir">←</button>
  <div class="mvtit"><b id="mvLvl"></b><small id="mvSub"></small></div>
- <button id="mvInfo" aria-label="Ver la consigna">ℹ️</button><button id="mvHint" aria-label="Pista">💡</button><button id="mvUndo" aria-label="Quitar último cable">↶</button><button id="mvReset" aria-label="Reiniciar">↻</button><button id="mvSnd" aria-label="Sonido">🔊</button><button id="mvEnt" class="mvent" hidden>Entregar ✔</button>
+ <button id="mvInfo" aria-label="Ver la consigna">ℹ️</button><button id="mvReal" hidden aria-label="Cableado realista">🔌</button><button id="mvHint" aria-label="Pista">💡</button><button id="mvUndo" aria-label="Quitar último cable">↶</button><button id="mvReset" aria-label="Reiniciar">↻</button><button id="mvSnd" aria-label="Sonido">🔊</button><button id="mvEnt" class="mvent" hidden>Entregar ✔</button>
 </div>
 <div class="mvmain" id="mvmain">
 <header class="top">
  <div class="ttl"><h1 id="title">Simulador</h1><small id="sub"></small></div>
  <div id="status" class="status" role="status" aria-live="polite"><i></i><span id="statusText"></span></div>
  <div class="tools">
+  <button id="bReal" hidden title="Cableado realista: las piezas como son de verdad" aria-label="Cableado realista">🔌</button>
   <button id="bPanel" title="Consigna y mediciones" aria-label="Consigna y mediciones" aria-pressed="true">☰</button>
   <button id="bUndo" title="Quitar último cable" aria-label="Quitar último cable">↶</button>
   <button id="bDel" title="Quitar cable seleccionado" aria-label="Quitar cable seleccionado" disabled>🗑</button>
@@ -923,6 +924,8 @@ $('#bSound').onclick=e=>{soundOn=!soundOn;if(!soundOn){setBuzz(false);setHum(0)}
 const panel=$('#panel');const phone=()=>matchMedia('(max-width:950px)').matches;
 function setPanel(open){panel.classList.toggle('closed',!open);$('#bPanel').setAttribute('aria-pressed',String(open))}
 $('#bPanel').onclick=()=>{audio();play('panel');setPanel(panel.classList.contains('closed'))};
+/* modo «Cableado realista» (realista.html): por ahora solo en los circuitos que ya lo tienen */
+(function(){const REAL=['ca-1p'];['#bReal','#mvReal'].forEach(q=>{const b=$(q);if(!b)return;b.hidden=!(REAL.includes(sc.id)&&!EXAM&&!CH&&!sc.gen);b.onclick=()=>{location.href='realista.html?c='+encodeURIComponent(sc.id)}})})();
 $('#tipBtn').onclick=()=>{stat.hint=true;const p=$('#pTip');p.hidden=!p.hidden;p.textContent='💡 '+sc.tip};
 $('#solBtn').onclick=()=>{stat.sol=true;links=sc.sol.map(p=>({a:p[0],b:p[1],color:AC?(TM[p[0]].role==='PE'||TM[p[1]].role==='PE'?'earth':TM[p[0]].role==='N'||TM[p[1]].role==='N'?'blue':'brown'):colorFor(p[0],p[1])}));swState={};sws.forEach(c=>{if(c.t==='sw')swState[c.id]=true});broken={};selWire=null;pend=null;play('connect');update()};
 $('#replBtn').onclick=replaceSel;

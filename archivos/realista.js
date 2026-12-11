@@ -105,7 +105,7 @@ function dibujar(prev){const n=redes(),on=cargasPrendidas(n),corr=cablesConCorri
 /* ---------- mensajes ---------- */
 let cartel=null;
 function revisar(){
- const ctx={cables,apagon,disparo,st:id=>cm[id],colorMal,
+ const ctx={cables,apagon,disparo,st:id=>cm[id],colorMal,corto:o=>redes(o).corto(),
   nets:o=>{const m=redes(o);return{une:(b,r)=>!apagon&&m.une(b,r)}}};
  const r=E.check(ctx),el=$('#msg');el.className='msg '+(r.cls||'')+(el.classList.contains('mini')?' mini':'');$('#msgH').textContent=r.head;$('#msgT').textContent=r.text;
  const b=$('#msgB');b.innerHTML='';if(apagon){const x=document.createElement('button');x.textContent='Reponer la red';x.onclick=()=>{if(redes().corto()){SND.error();aviso('Todavía hay un cortocircuito: quitá primero el cable mal puesto.');return}apagon=false;disparo=false;SND.clic();todo()};b.append(x)}
@@ -183,6 +183,6 @@ document.addEventListener('keydown',e=>{if((e.key==='Delete'||e.key==='Backspace
 
 /* ---------- inicio ---------- */
 document.title=E.titulo;$('#tit').textContent=E.titulo;$('#ayC').textContent=E.consigna;
-armarColores();cargar();ponerVista();todo();
+armarColores();cargar();ponerVista();if(innerHeight<520){$('#msg').classList.add('mini');$('#msgX').textContent='+'}todo();
 if(!SIM.leerJSON('realista:visto',v=>v===1,0)){$('#ayuda').hidden=false;SIM.guardar('realista:visto','1')}
 })();

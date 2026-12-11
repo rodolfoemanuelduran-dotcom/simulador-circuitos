@@ -35,14 +35,15 @@ const COLORES=[['marron','Marrón (fase)','#7a4a24'],['negro','Negro (fase)','#2
 const ESC={
  'ca-1p':{titulo:'CA · Circuito 1P y T · Cableado realista',
   consigna:'Dale luz al foco con la llave y dejá el toma siempre con tensión. La fase y el neutro tienen que pasar por la térmica. Usá marrón para la fase, celeste para el neutro y verde y amarillo para la tierra.',
-  comps:[{id:'RED',t:'red',x:40,y:40},{id:'Q1',t:'qf2',x:300,y:30,on:true},{id:'S1',t:'sw',x:480,y:60},{id:'L1',t:'foco',x:700,y:40},{id:'T1',t:'toma',x:520,y:390}],
+  comps:[{id:'RED',t:'red',x:40,y:40},{id:'Q1',t:'qf2',x:300,y:30,on:true},{id:'S1',t:'sw',x:480,y:60},{id:'L1',t:'foco',x:700,y:40},{id:'T1',t:'toma',x:560,y:330}],
   check(c){
    const ref=c.nets({}),onS=c.nets({S1:true}),offS=c.nets({S1:false}),offQ=c.nets({Q1:false,S1:true});
    const luz=n=>n.une('L1.L','L')&&n.une('L1.N','N'),luzRev=n=>n.une('L1.L','N')&&n.une('L1.N','L');
    const toma=n=>n.une('T1.L','L')&&n.une('T1.N','N'),tomaRev=n=>n.une('T1.L','N')&&n.une('T1.N','L');
    if(!c.cables.length)return{cls:'',head:'Empezá a cablear',text:'Tocá un borne y arrastrá hasta otro para tender un cable. Antes elegí el color arriba.'};
    if(c.apagon)return{cls:'error',head:'Cortocircuito antes de la térmica',text:'La falla está entre la red y la térmica, así que la térmica no la ve: actuaría la protección general de la casa. Quitá el cable que une fase con neutro o con tierra y tocá «Reponer la red».'};
-   if(c.disparo)return{cls:'error',head:'¡Saltó la térmica!',text:'Hay un cortocircuito: la fase quedó unida al neutro o a la tierra. Buscá el cable mal puesto, quitalo y subí la palanca de la térmica.'};
+   if(c.disparo&&c.corto({[c.disparo]:true}))return{cls:'error',head:'¡Saltó la térmica!',text:'Hay un cortocircuito: la fase quedó unida al neutro o a la tierra. Buscá el cable mal puesto, quitalo y después subí la palanca de la térmica.'};
+   if(c.disparo)return{cls:'',head:'Falla corregida',text:'Ya no hay cortocircuito. Tocá la palanca de la térmica para volver a dar tensión.'};
    if(ref.une('RED.N','PE'))return{cls:'error',head:'Neutro unido a tierra',text:'El neutro y la tierra van separados en la instalación. Quitá el cable que los une.'};
    if(!c.st('Q1').on)return{cls:'',head:'Térmica bajada',text:'Subí la palanca de la térmica para dar tensión al circuito.'};
    if(luzRev(onS)||tomaRev(ref))return{cls:'',head:'Fase y neutro invertidos',text:'Al foco o al toma le llega el neutro donde va la fase. Corregí L y N.'};
