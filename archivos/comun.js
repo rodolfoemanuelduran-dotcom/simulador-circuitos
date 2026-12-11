@@ -2,7 +2,8 @@
    - SIM.VERSION: número de versión que se muestra en el menú y en la app del celular (cambiarlo acá, junto con package.json y sw.js).
    - SIM.post / SIM.alRecibir: mensajes entre el menú y las prácticas, aceptados solo si vienen de la ventana madre o de un marco propio.
    - SIM.leerJSON: lectura segura de datos guardados (si están dañados o tienen otro formato se usa el valor inicial).
-   - SIM.aviso y el aviso automático de errores inesperados: un cartel breve en vez de una pantalla muerta. */
+   - SIM.aviso y el aviso automático de errores inesperados: un cartel breve en vez de una pantalla muerta.
+   - SIM.escenario / SIM.cuadro: dibujar sin trabar el celular (el dibujo se reemplaza solo si cambió, y en pantallas táctiles a lo sumo unas 30 veces por segundo). */
 window.SIM=(function(){
 const VERSION='1.3.0';
 const esObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
@@ -28,5 +29,11 @@ function errorInesperado(msg){try{console.error('[simulador]',msg)}catch(e){}
  avisar('Algo no salió como se esperaba. Probá reiniciar la práctica con ↻; si sigue igual, avisale a tu docente.',9000)}
 window.addEventListener('error',e=>errorInesperado(e&&(e.message||e.error)));
 window.addEventListener('unhandledrejection',e=>errorInesperado(e&&e.reason&&(e.reason.message||e.reason)));
-return{VERSION,esObj,post,alRecibir,leerJSON,guardar,avisar,errorInesperado};
+/* escenario(el): devuelve una función que pone el dibujo en el elemento solo si es distinto del anterior.
+   Antes se rehacía todo el SVG 60 veces por segundo aunque no se moviera nada, y en el celular eso dejaba la app sin responder. */
+function escenario(el){let prev=null;return h=>{if(h!==prev){prev=h;el.innerHTML=h}}}
+/* cuadro(): devuelve una función que dice si toca dibujar en este cuadro de animación */
+const tactil=(()=>{try{return matchMedia('(pointer:coarse)').matches}catch(e){return false}})();
+function cuadro(){let u=-1e9;return ts=>{if(!tactil||ts-u>=30){u=ts;return true}return false}}
+return{VERSION,esObj,post,alRecibir,leerJSON,guardar,avisar,errorInesperado,escenario,cuadro};
 })();

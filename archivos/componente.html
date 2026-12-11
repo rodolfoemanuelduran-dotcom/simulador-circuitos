@@ -101,7 +101,7 @@ const SND={click(){tone(560,.05,'triangle',.04);noise(.03,.03,0,2500,3)},
  tac(){noise(.06,.12,0,1800,1.5);tone(260,.06,'square',.04,0,120)},
  spark(){noise(.16,.1,0,5000,.8)},ok(){tone(660,.12,'sine',.05);tone(880,.2,'sine',.045,.09)},no(){tone(260,.18,'triangle',.06);tone(210,.22,'triangle',.05,.1)},warn(){tone(300,.2,'triangle',.05)}};
 const play=n=>{try{SND[n]&&SND[n]()}catch{}};
-function humOn(on,buzz){const a=soundOn?audio():null;if(!on||!a){if(hum){try{hum.o.stop()}catch{}hum=null}return}if(hum&&hum.buzz!==!!buzz){try{hum.o.stop()}catch{}hum=null}if(hum)return;const oo=a.createOscillator(),g=a.createGain();oo.type=buzz?'sawtooth':'triangle';oo.frequency.value=100;g.gain.value=buzz?.03:.009;oo.connect(g).connect(a.master||a.destination);oo.start();hum={o:oo,buzz:!!buzz}}
+function humOn(on,buzz){const a=soundOn&&on?audio():null;if(!on||!a){if(hum){try{hum.o.stop()}catch{}hum=null}return}if(hum&&hum.buzz!==!!buzz){try{hum.o.stop()}catch{}hum=null}if(hum)return;const oo=a.createOscillator(),g=a.createGain();oo.type=buzz?'sawtooth':'triangle';oo.frequency.value=100;g.gain.value=buzz?.03:.009;oo.connect(g).connect(a.master||a.destination);oo.start();hum={o:oo,buzz:!!buzz}}
 /* ---------- panel ---------- */
 const EXT=CP.tabsExtra||[];const TABS=[['ver','Ver'],['operar','Operar'],['pasos','Paso a paso']].concat(EXT.map(x=>[x.id,x.t]),[['usos','Usos'],['ej','Ejercicios']]);
 const extraActual=()=>EXT.find(x=>x.id===tab);
@@ -156,15 +156,16 @@ svg.addEventListener('pointerdown',e=>{audio();if(lupa){lens=toSvg(e);return}
  if(a&&CP.clic){(CP.clic(a.dataset.act,o,effCtrl(),ctrl)||[]).forEach(x=>play(x));if(extraActual())panel();bar();return}
  const pt=e.target.closest('[data-p]');sel=pt?pt.dataset.p:null;if(sel)play('click');info()});
 svg.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const a=e.target.closest&&e.target.closest('[data-act]');if(a&&a.getAttribute('tabindex')!==null){e.preventDefault();a.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))}});
+const dibujarSiCambio=SIM.escenario(svg),tocaDibujar=SIM.cuadro();
 function render(){const ui={capas,T,sel,hl:hlSet(),t,view,slow};
  let s=`<g id="scn">${sim?CP.simbolo(o,effCtrl(),ui):CP.dibujar(view,o,effCtrl(),ui)}</g>`;
  if(lupa){const R=105,Z=2.4;s+=`<defs><clipPath id="lc"><circle cx="${lens.x}" cy="${lens.y}" r="${R}"/></clipPath></defs><g clip-path="url(#lc)" pointer-events="none"><rect x="-200" y="-200" width="1400" height="960" fill="url(#bgG)"/><g transform="translate(${lens.x} ${lens.y}) scale(${Z}) translate(${-lens.x} ${-lens.y})"><use href="#scn"/></g></g><circle cx="${lens.x}" cy="${lens.y}" r="${R}" fill="none" stroke="#e8eef5" stroke-width="9" pointer-events="none"/><circle cx="${lens.x}" cy="${lens.y}" r="${R+4.5}" fill="none" stroke="#223" stroke-opacity=".55" stroke-width="2" pointer-events="none"/><path d="M${lens.x-R*.7} ${lens.y-R*.25}A${R*.75} ${R*.75} 0 0 1 ${lens.x-R*.25} ${lens.y-R*.7}" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="6" stroke-linecap="round" pointer-events="none"/><path d="M${lens.x+R*.62} ${lens.y+R*.62}L${lens.x+R*1.25} ${lens.y+R*1.25}" stroke="#7b5a3a" stroke-width="16" stroke-linecap="round" pointer-events="none"/>`}
- svg.innerHTML=`<defs><linearGradient id="bgG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--stg1)"/><stop offset="1" stop-color="var(--stg2)"/></linearGradient></defs>`+CP.defs()+s}
+ dibujarSiCambio(`<defs><linearGradient id="bgG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--stg1)"/><stop offset="1" stop-color="var(--stg2)"/></linearGradient></defs>`+CP.defs()+s)}
 function lecturas(){if(tab!=='operar')return;const L=CP.lecturas(o,effCtrl());const rd=$('#rd'),vd=$('#vd');if(rd){const h=L.reads.map(r=>`<div class="rd ${r.on===true?'on':r.on===false?'off':''}"><small>${r.l}</small><b>${r.v}</b></div>`).join('');if(rd.dataset.h!==h){rd.innerHTML=h;rd.dataset.h=h}}
  if(vd){const h=`<div class="vd ${L.verdict.cls}">${L.verdict.t}</div>`;if(vd.dataset.h!==h){vd.innerHTML=h;vd.dataset.h=h}}}
 let last=performance.now(),lastEv=0;
 function loop(ts){const dt=Math.min(.05,(ts-last)/1000);last=ts;t+=dt;
- if(!document.hidden){const c=effCtrl(),ev=CP.paso(o,dt*(slow?.12:1),c,t);ev.forEach(e=>play(e));const ex=extraActual();if(ex&&ex.live&&(t-(loop.lv||0))>.25){loop.lv=t;ex.live($('#panel'),ctxo())}humOn(CP.hum?CP.hum(o,c):(c.coil&&!c.f.abierta&&o.d>0.5),c.f.baja);render();lecturas()}
+ if(!document.hidden){const c=effCtrl(),ev=CP.paso(o,dt*(slow?.12:1),c,t);ev.forEach(e=>play(e));const ex=extraActual();if(ex&&ex.live&&(t-(loop.lv||0))>.25){loop.lv=t;ex.live($('#panel'),ctxo())}humOn(CP.hum?CP.hum(o,c):(c.coil&&!c.f.abierta&&o.d>0.5),c.f.baja);if(tocaDibujar(ts))render();lecturas()}
  requestAnimationFrame(loop)}
 /* ---------- ajustes ---------- */
 const embedded=window.parent!==window;if(embedded)document.querySelectorAll('.solo').forEach(b=>b.hidden=true);
