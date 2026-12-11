@@ -63,8 +63,8 @@ window.REALSKIN=(function(){
     else if(lv>.01)s+=`<circle cx="${n(z.x)}" cy="${n(z.y)}" r="${n(30+46*v)}" fill="url(#rlGlow)" opacity="${n(.35+.6*v)}" pointer-events="none"/><circle cx="${n(z.x)}" cy="${n(z.y)}" r="20" fill="#fff6c8" opacity="${n(.25+.6*v)}"/><path d="M${n(z.x-7)} ${n(z.y+4)}q3.5 -10 7 0t7 0" fill="none" stroke="#ffb02e" stroke-width="2.4" opacity="${n(.4+.6*v)}"/>`;break}
    case'led':{const z=Z(g,.5,.12),on=lv>.02&&!bk;
     if(on)s+=`<circle cx="${n(z.x)}" cy="${n(z.y)}" r="${n(26+36*lv)}" fill="url(#glowR)" opacity="${n(.5+.5*Math.min(1,lv))}" pointer-events="none"/><circle cx="${n(z.x)}" cy="${n(z.y+2)}" r="9" fill="#ff8a80" opacity=".8"/>`;
-    if(bk)s+=`<circle cx="${n(z.x)}" cy="${n(z.y+3)}" r="11" fill="#222" opacity=".6"/>`;break}
-   case'res':{const cols=o.bands||[];[.415,.47,.52].forEach((f,i)=>{if(!cols[i])return;const a=Z(g,f-.012,.06),b=Z(g,f+.012,.44);s+=`<rect x="${n(a.x)}" y="${n(a.y)}" width="${n(b.x-a.x)}" height="${n(b.y-a.y)}" fill="${cols[i]}"/>`});break}
+    if(bk)s+=`<circle cx="${n(z.x)}" cy="${n(z.y+3)}" r="11" fill="#222" opacity=".6"/>`;{const A=Z(g,.18,.9),K=Z(g,.82,.9);s+=`<text class="tl" x="${n(A.x)}" y="${n(A.y+8)}">A +</text><text class="tl" x="${n(K.x)}" y="${n(K.y+8)}">K −</text>`}break}
+   case'res':{const cols=o.bands||[];[.4085,.4640,.5255].forEach((f,i)=>{if(!cols[i])return;const a=Z(g,f-.015,0),b=Z(g,f+.015,.41);s+=`<rect x="${n(a.x)}" y="${n(a.y)}" width="${n(b.x-a.x)}" height="${n(b.y-a.y)}" fill="${cols[i]}"/><rect x="${n(a.x)}" y="${n(a.y)}" width="${n(b.x-a.x)}" height="${n(b.y-a.y)}" fill="url(#rlBand)"/>`});break}
    case'fuse':{const z=Z(g,.5,.25),I=r?Math.abs(r.i):0;
     if(bk)s+=`<ellipse cx="${n(z.x)}" cy="${n(z.y)}" rx="20" ry="7" fill="#1b1b1b" opacity=".8"/><text class="tx" y="-22" style="font-size:12px;fill:#ff9a9a">QUEMADO</text>`;
     else if(I>c.amp*.8)s+=`<ellipse cx="${n(z.x)}" cy="${n(z.y)}" rx="26" ry="9" fill="#ff8a2a" opacity=".55"/>`;break}
@@ -83,7 +83,7 @@ window.REALSKIN=(function(){
  function plugHole(c){const g=geo('toma'),z=Z(g,.5,.32);return{x:c.fx+0,dx:z.x,dy:z.y+4}}
  /* geometría del rótulo y del área para tocar la pieza */
  function lab(t){const p=P[t];if(!p)return null;return{ty:p.ty,hy:p.hy,hh:p.hh}}
- const DEFS=`<radialGradient id="rlGlow"><stop offset="0" stop-color="#fff3b0" stop-opacity=".95"/><stop offset=".35" stop-color="#ffd25a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb020" stop-opacity="0"/></radialGradient>`+
+ const DEFS=`<linearGradient id="rlBand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient><radialGradient id="rlGlow"><stop offset="0" stop-color="#fff3b0" stop-opacity=".95"/><stop offset=".35" stop-color="#ffd25a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb020" stop-opacity="0"/></radialGradient>`+
   `<pattern id="realp" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="#2c3137"/><circle cx="14" cy="14" r="3.2" fill="#15181c"/><circle cx="14.6" cy="14.8" r="3.2" fill="none" stroke="#464d55" stroke-width=".8"/></pattern>`;
  return{P,geo,body,lab,plugHole,DEFS,imgs:Object.values(P).map(p=>B+p.img+'.png')};
 })();
