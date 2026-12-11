@@ -128,6 +128,9 @@ body.movil .tx{font-size:20px!important}body.movil .tv{font-size:17px!important}
 .chcard .row{margin-top:12px}.chmsg{padding:9px 11px;border-radius:10px;background:var(--goalbg);border-left:3px solid var(--bl);font-size:.84rem;margin:8px 0}.chmsg.err{background:var(--errbg);border-color:var(--rd);color:var(--errtx)}
 table.tt{margin-top:6px}table.tt th,table.tt td{text-align:center;padding:3px 3px}table.tt tr{cursor:pointer}table.tt tr.cur td{background:#173651}table.tt td.st{font-weight:900}table.tt tr.ok td.st{color:var(--gr)}table.tt tr.bad td.st{color:var(--rd)}table.tt .lt{color:var(--yl);font-weight:800}table.tt .dk{color:var(--mu)}.chleg{font-size:.7rem;color:var(--mu);margin:3px 0 0}
 .hintring{fill:none;stroke:#ffd43b;stroke-width:5;transform-box:fill-box;transform-origin:center;animation:hring 1s ease-out infinite;pointer-events:none}@keyframes hring{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.9);opacity:0}}
+
+/* cableado realista */
+body.real #board{--svgtx:#eef2f6;--tvc:#7ff0b4;--mu:#b9c4d0;--wsh:#00000080}body.real #board .tx,body.real #board .tv{paint-order:stroke;stroke:#11151a;stroke-width:4px;stroke-linejoin:round}body.real .term-ring{fill:#1d2126;stroke:#d4b057}body.real .term-dot{fill:#e0b85a}body.real .connected .term-dot{fill:#3ecf7a}#bReal.on,#mvReal.on{outline:2px solid #ffd43b}.snd{animation:sndp .35s ease-in-out infinite alternate}@keyframes sndp{from{opacity:.35}to{opacity:1}}
 </style></head><body>
 <div id="mvbar" class="mvbar" hidden>
  <button id="mvBack" aria-label="Salir">←</button>

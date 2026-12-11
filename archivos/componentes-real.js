@@ -13,7 +13,7 @@ window.REALSKIN=(function(){
   led:{img:'led',iw:268,ih:162,w:104,cx:0,cy:-4,pins:{a:[.18,.55],k:[.82,.55]},out:'side',lead:'metal'},
   res:{img:'resistor',iw:356,ih:90,w:112,cx:0,cy:0,pins:{a:[.13,.35],b:[.87,.35]},out:'side',lead:'metal'},
   fuse:{img:'fusible',iw:316,ih:110,w:112,cx:0,cy:0,pins:{a:[.13,.25],b:[.87,.25]},out:'side',lead:'rol'},
-  dcm:{img:'motorcc',iw:238,ih:292,w:96,cx:4,cy:-4,pins:{a:[.24,.83],b:[.70,.83]},out:'down',lead:'pol',ty:74,hy:-80,hh:172},
+  dcm:{img:'motorcc',iw:238,ih:292,w:84,cx:4,cy:-6,pins:{a:[.24,.83],b:[.70,.83]},out:'down',lead:'pol',ty:70,hy:-76,hh:164},
   buz:{img:'zumbador',iw:242,ih:330,w:76,cx:0,cy:-8,pins:{a:[.30,.82],b:[.70,.82]},out:'down',lead:'pol',ty:62,hy:-80,hh:160},
   cal:{img:'calefactor',iw:372,ih:106,w:120,cx:0,cy:0,pins:{a:[.08,.25],b:[.92,.25]},out:'side',lead:'rol',ty:44},
   toma:{img:'toma',iw:296,ih:306,w:100,cx:10,cy:-4,pins:{L:[.28,.86],N:[.50,.86],PE:[.72,.86]},out:'down',lead:'rol'},
