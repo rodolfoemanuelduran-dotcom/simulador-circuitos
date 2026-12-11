@@ -301,12 +301,13 @@ function drawItem(i,hs){const x=i.x,y=i.y,h=dims(i);let s='';
  if(i.t==='qh'){const on=S.q.on&&!S.q.trip,tr=!!S.q.trip;return`<g data-id="Q1"${hl('Q1',hs)}><g data-act="qh"><rect x="${i.x-26}" y="${i.y}" width="52" height="${i.h}" rx="8" fill="${tr?'#c0392b':on?'#2a8f61':'#4b5866'}" stroke="var(--ink)" stroke-width="2.6"/><rect x="${i.x-9}" y="${tr?i.y+i.h/2-14:on?i.y+8:i.y+i.h-36}" width="18" height="28" rx="5" fill="#f4f7fa" stroke="#222"/><text x="${i.x}" y="${i.y-8}" class="lab c s">${tr?'TRIP':on?'ON':'OFF'}</text><text x="${i.x}" y="${i.y+i.h+16}" class="lab c">Q1</text></g></g>`}
  return''}
 function links(){let s='';(CK.links||[]).forEach(l=>{const [k,n]=l.ctl.split(':');const en=k==='coil'?S.arm[n]>.5:k==='kt'?S.kt.out:k==='q'?(S.q.on&&!S.q.trip):false;s+=`<path d="${l.pts.map((p,i)=>(i?'L':'M')+p[0]+' '+p[1]).join('')}" fill="none" stroke="${en?'#ffb347':'var(--ink)'}" stroke-width="${en?3:2.4}" stroke-dasharray="8 6" opacity="${en?1:.55}"/>`;if(l.lab)s+=`<text x="${l.pts[0][0]}" y="${l.pts[0][1]-8}" class="lab s">${l.lab}</text>`});return s}
+const dibujarSiCambio=SIM.escenario(svg),tocaDibujar=SIM.cuadro();
 function render(){const hs=hlSet();
  let s=`<defs><filter id="fg" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter></defs>`;
  s+=(CAB?wiresCab():wires())+links();CK.items.forEach(i=>{s+=drawItem(i,hs)});if(CAB)s+=termRings();
  (CK.labels||[]).forEach(l=>{s+=`<text x="${l.x}" y="${l.y}" class="lab ${l.c||''}" pointer-events="none">${l.t}</text>`});
  if(S.short)s+=`<g pointer-events="none" class="pulse"><rect x="270" y="20" width="460" height="34" rx="8" fill="#c0392b"/><text x="500" y="43" class="lab c" style="fill:#fff">⚡ CORTOCIRCUITO entre fases</text></g>`;
- svg.innerHTML=s}
+ dibujarSiCambio(s)}
 /* ------------------------------------------------------------------ narración */
 const nm=e=>(CK.parts[e.id]&&CK.parts[e.id].n)||e.id;
 function pathText(p){return p.map(e=>{const k=e.ctl?e.ctl.split(':')[0]:'';let st='cerrado';return`<b>${nm(e)}</b> (${st})`}).join(' → ')}
@@ -393,7 +394,7 @@ function checkSteps(){if(guided===null)return;const s=CK.pasos[guided];if(!stepD
 function loop(ts){const dt=(ts-last)/1000;last=ts;t+=dt;S._t=t;
  if(!document.hidden&&dt>0){solve();flows();paso(dt);S.ev.forEach(play);
   /* tras la dinámica, resolver otra vez para que el dibujo sea coherente */
-  solve();flows();render();checkSteps();
+  solve();flows();if(tocaDibujar(ts))render();checkSteps();
   if(tab==='vivo'){const v=$('#vivo'),r=$('#rd');if(v){const h=narr();if(v.dataset.h!==h){v.innerHTML=h;v.dataset.h=h}}if(r){const h=readsHTML();if(r.dataset.h!==h){r.innerHTML=h;r.dataset.h=h}}}}
  requestAnimationFrame(loop)}
 /* ------------------------------------------------------------------ ajustes */

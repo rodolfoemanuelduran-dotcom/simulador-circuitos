@@ -156,10 +156,11 @@ function quitar(){if(selW===null)return;wires=wires.filter(w=>w.id!==selW);selW=
 /* ---------------- bucle ---------------- */
 let last=performance.now();
 function loop(ts){const dt=(ts-last)/1000;last=ts;t+=dt;
- if(!document.hidden&&dt>0){solve();const ev=paso(dt);ev.forEach(play);solve();render();lectura()}
+ if(!document.hidden&&dt>0){solve();const ev=paso(dt);ev.forEach(play);solve();if(tocaDibujar(ts))render();lectura()}
  requestAnimationFrame(loop)}
+const dibujarSiCambio=SIM.escenario(svg),tocaDibujar=SIM.cuadro();
 function render(){const ctx={wview,S,wires,pend,drag,selW,hint,focusW,selP,t,cl,T,K,W,CH:window.CPH};
- svg.innerHTML=window.DIBUJOS[K.dibujo](ctx)}
+ dibujarSiCambio(window.DIBUJOS[K.dibujo](ctx))}
 /* ---------------- paneles ---------------- */
 const TABS=[['guia','Guía'],['prueba','Probar'],['piezas','Piezas'],['ej','Ejercicios']];
 function panel(){const p=$('#panel'),sc=p.scrollTop;let h=`<div class="tabs" role="tablist">${TABS.map(x=>`<button role="tab" data-tab="${x[0]}" aria-selected="${tab===x[0]}">${x[1]}</button>`).join('')}</div><div class="pb">`;
