@@ -3,7 +3,7 @@
 <pre id="o">corriendo…</pre><iframe id="f"></iframe>
 <script>
 /* Página de prueba (no se publica): recorre todos los circuitos en modo realista y anota errores y piezas encimadas. */
-const P=new URLSearchParams(location.search),mov=P.get('movil')==='1',W=mov?412:1280,H=mov?860:760;
+const P=new URLSearchParams(location.search),mov=P.get('movil')==='1',W=+P.get('w')||(mov?860:1280),H=+P.get('h')||(mov?400:760);
 const f=document.getElementById('f'),o=document.getElementById('o');f.width=W;f.height=H;
 const s=document.createElement('script');s.src='redes-datos.js';s.onload=run;document.head.appendChild(s);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
