@@ -75,7 +75,7 @@ function estilos(){if(css)return;css=true;const s=document.createElement('style'
 .real-mini-g button:hover,.real-mini-g button:focus-visible{border-color:var(--bl,#4dabf7)}.real-mini-g img{width:100%;height:auto;aspect-ratio:4/3;display:block}
 .real-dlg{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:12px;background:#0b1420cc}
 .real-dlg>div{position:relative;width:min(640px,100%);max-height:100%;overflow:auto;border-radius:16px;background:linear-gradient(#fbfcfd,#e4e8ed);color:#1f2933;box-shadow:0 12px 40px #0008}
-.real-dlg img{display:block;width:100%;height:auto;aspect-ratio:4/3}
+.real-dlg img{display:block;width:100%;height:auto;aspect-ratio:4/3;max-height:62vh;object-fit:contain}
 .real-dlg .real-tx{padding:2px 16px 16px;font-size:.92rem;line-height:1.4}.real-dlg h2{margin:0 0 6px;font-size:1.08rem;color:#12324d}
 .real-dlg .real-nota{margin-top:8px;font-size:.72rem;color:#5b6675}
 .real-dlg .real-x{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;border:1px solid #c5ccd5;background:#fff;color:#1f2933;font-size:1.1rem;cursor:pointer}
@@ -87,6 +87,7 @@ function abrir(id){id=ok(id);if(!id)return;estilos();cerrar();volver=document.ac
  dlg.innerHTML=`<div><button type="button" class="real-x" aria-label="Cerrar">✕</button><img src="${src(id)}" alt="${it.t}: dibujo de cómo se ve en la realidad" decoding="async" width="480" height="360"><div class="real-tx"><h2>${it.t}</h2>${it.d}<div class="real-nota">Dibujo ilustrativo: los modelos reales cambian de forma y color según la marca.</div></div></div>`;
  dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('.real-x'))cerrar()});
  document.body.appendChild(dlg);document.addEventListener('keydown',tecla,true);dlg.querySelector('.real-x').focus()}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-real]');if(b&&!(dlg&&dlg.contains(b))){e.preventDefault();abrir(b.dataset.real)}});
+/* en captura: el toque abre la imagen y no llega a la tarjeta o al panel que contiene el botón */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-real]');if(b&&!(dlg&&dlg.contains(b))){e.preventDefault();e.stopPropagation();abrir(b.dataset.real)}},true);
 if(document.head)estilos();else document.addEventListener('DOMContentLoaded',estilos);
 return{lista,redes,porParte,porTitulo,porComponente,boton,miniaturas,abrir,cerrar,src}})();
