@@ -185,7 +185,7 @@ table.tt{margin-top:6px}table.tt th,table.tt td{text-align:center;padding:3px 3p
 </div>
 <div class="mvsheet" id="mvsheet"><div class="mvdiag" id="mvdiag"></div></div>
 </div>
-<script src="comun.js"></script><script src="redes-datos.js"></script><script src="componentes-cristal.js"></script><script src="progreso.js"></script><script src="taller-desafios.js"></script>
+<script src="comun.js"></script><script src="reales.js"></script><script src="redes-datos.js"></script><script src="componentes-cristal.js"></script><script src="progreso.js"></script><script src="taller-desafios.js"></script>
 <script>
 (()=>{
 const D=window.REDES,$=s=>document.querySelector(s),svg=$('#board'),gW=$('#gWires'),gC=$('#gComps'),gT=$('#gTerms'),gP=$('#gPlug'),gFx=$('#gFx'),prev=$('#prev'),prevS=$('#prevS');
@@ -550,7 +550,7 @@ function meterHTML(){
 function tableHTML(){let h='<table><tr><th>Elemento</th><th>V</th><th>I</th><th>P</th></tr>';sc.comps.filter(c=>!['rod','box','motor'].includes(c.t)||c.t==='motor').forEach(c=>{const r=lastSim.c[c.id];h+=`<tr class="${selComp===c.id?'sel':''}"><td>${esc(c.t==='bat'?'Batería':c.t==='src'?'Red 220 V':c.id)}</td><td>${dc(r.v.toFixed(2))}</td><td>${fI(r.i)}</td><td>${['bat','src','sw','sw3','sw4','toma'].includes(c.t)?'—':fP(r.p)}</td></tr>`});return h+'</table>'}
 function updatePanel(){
  if(CH){chTab.hidden=false;chTab.innerHTML=chTableHTML()}else chTab.hidden=true;$('#chExit').hidden=!CH;
- $('#meter').innerHTML=meterHTML();
+ $('#meter').innerHTML=meterHTML()+(selComp&&cm[selComp]&&window.REAL?REAL.boton(REAL.redes(cm[selComp],AC)):'');
  const t=$('#table');t.hidden=!tableOn;if(tableOn&&lastSim)t.innerHTML=tableHTML();
  const c=selComp?cm[selComp]:null,canRepl=c&&['lamp','res','fuse','led','dcm','buz','cal'].includes(c.t)&&(sc.fault||broken[c.id]);
  const bb=$('#burnBtn');bb.hidden=EXAM||sc.fault||sc.quiz||AC||!(c&&LIM[c.t]&&!broken[c.id]);if(!bb.hidden)bb.textContent='💥 Quemar '+c.id;

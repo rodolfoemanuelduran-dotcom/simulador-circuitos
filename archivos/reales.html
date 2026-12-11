@@ -1,0 +1,37 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Así son de verdad</title>
+<style>
+:root{color-scheme:dark;--bg:#07111f;--p:#0d1a2b;--p2:#14263c;--tx:#f4f8ff;--mu:#a8b7ca;--bl:#79d9f1;--yl:#ffd65a;--line:#2b425f;--hdr:#08141f;--ink:#e9f1fa}
+:root[data-theme=light]{color-scheme:light;--bg:#eef3f8;--p:#fff;--p2:#e3ebf4;--tx:#0f1b2a;--mu:#48597a;--bl:#0a6f9a;--yl:#a56a00;--line:#b3c2d4;--hdr:#fff;--ink:#14253a}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header.top{flex:0 0 auto;display:flex;align-items:center;gap:8px;min-height:46px;padding:5px 108px 5px 12px;background:var(--hdr);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:1.02rem}header small{display:block;color:var(--mu);font-size:.68rem}
+main{flex:1 1 auto;overflow:auto;padding:14px;max-width:1100px;width:100%;margin:0 auto}
+h2{margin:18px 0 8px;font-size:1.05rem;color:var(--bl)}h2:first-child{margin-top:4px}
+.intro{color:var(--mu);margin:0 0 4px;max-width:760px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.card{display:flex;flex-direction:column;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--p);overflow:hidden;cursor:pointer;text-align:left;color:var(--tx);font:inherit}
+.card:hover,.card:focus-visible{border-color:var(--bl)}
+.card .ph{background:linear-gradient(#fbfcfd,#e2e6eb)}.card img{display:block;width:100%;height:auto;aspect-ratio:4/3}
+.card .tx{padding:8px 11px 10px}.card b{display:block}.card small{display:block;color:var(--mu);font-size:.76rem;line-height:1.35;margin-top:2px}
+.note{color:var(--mu);font-size:.78rem;margin-top:16px}
+.pizarra main{font-size:1.15rem}.pizarra .grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+</style></head><body>
+<header class="top"><div><h1>Así son de verdad</h1><small>Cómo se ven en la realidad los componentes del simulador</small></div></header>
+<main>
+<p class="intro">Tocá cualquier imagen para verla en grande. Son dibujos ilustrativos, sin marcas: en el comercio vas a encontrar modelos de distintas formas y colores, pero se reconocen por las mismas partes.</p>
+<div id="lista"></div>
+<p class="note">En cada práctica también podés tocar un componente y después “📷 Así es de verdad” para ver el suyo.</p>
+</main>
+<script src="comun.js"></script><script src="reales.js"></script><script>
+(()=>{const G=[
+['Circuitos de mesa (corriente continua)',['bateria','lamparita','llave-cuchilla','conmutador-cuchilla','led','resistor','fusible','motor-cc','zumbador','calefactor']],
+['Instalación de la casa (220 V)',['tablero','termomagnetica','diferencial','llave-punto','llave-combinacion','llave-cruce','tomacorriente','foco-220','caja-octogonal','jabalina','motor-monofasico']],
+['Tablero de comando de motores',['guardamotor','contactor','rele-termico','portafusibles','temporizador','rele-auxiliar','bornera','pulsador-marcha','pulsador-parada','parada-emergencia','selectora','piloto','motor-trifasico']]];
+const L=REAL.lista;
+document.getElementById('lista').innerHTML=G.map(([t,ids])=>`<h2>${t}</h2><div class="grid">${ids.map(id=>`<button type="button" class="card" data-real="${id}"><div class="ph"><img src="${REAL.src(id)}" alt="" loading="lazy" decoding="async" width="480" height="360"></div><div class="tx"><b>${L[id].t}</b><small>${L[id].d.split('. ')[0]}.</small></div></button>`).join('')}</div>`).join('');
+const params=new URLSearchParams(location.search);let tema=params.get('tema')||'dark',piz=params.get('pizarra')==='1';
+function ap(){document.documentElement.dataset.theme=tema;document.body.classList.toggle('pizarra',piz)}ap();
+SIM.alRecibir(e=>{const d=e.data;if(!d)return;if(d.tipo==='reserva'){const h=document.querySelector('header.top');if(h)h.style.paddingRight=d.px+'px';return}if(d.tipo==='ajustes'){if(d.tema)tema=d.tema;if(d.pizarra!==undefined)piz=!!d.pizarra;ap()}});
+})();
+</script><script src="autor.js"></script></body></html>

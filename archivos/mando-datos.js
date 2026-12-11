@@ -17,6 +17,7 @@ const list=[
  {id:'m-pulsadores',group:'componentes',title:'Pulsadores y selectoras',desc:'Contactos NA y NC, retorno por resorte, parada de emergencia y selectora de dos posiciones.',file:'componente.html?c=pulsadores'},
  {id:'m-temporizador',group:'componentes',title:'Temporizador y relé auxiliar',desc:'Relé de tiempo a la conexión y relé auxiliar de 4 contactos.',file:'componente.html?c=temporizador'},
  {id:'m-glosario',group:'componentes',title:'Símbolos y designaciones',desc:'Referencia rápida: símbolos IEC, letras de los aparatos, numeración de bornes, colores de cables y fórmulas útiles.',file:'glosario.html'},
+ {id:'m-reales',group:'componentes',title:'Así son de verdad',desc:'Imágenes de cómo se ven en la realidad todos los componentes del simulador: de la mesa, de la casa y del tablero de motores.',file:'reales.html'},
  {id:'mono-directo',group:'monofasico',title:'Arranque directo monofásico',desc:'Motor de 220 V con termomagnética y contactor. Potencia y mando.'},
  {id:'mono-marcha-parada',group:'monofasico',title:'Marcha y parada con retención',desc:'Pulsadores de marcha y parada y contacto auxiliar de enclavamiento.'},
  {id:'tri-directo',group:'trifasico',title:'Arranque directo trifásico',desc:'Red R-S-T, guardamotor, contactor y motor. Circuito de potencia y de mando.'},

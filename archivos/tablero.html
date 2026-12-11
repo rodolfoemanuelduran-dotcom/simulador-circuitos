@@ -60,7 +60,7 @@ header.top{flex:0 0 auto;display:flex;align-items:center;gap:8px;min-height:46px
  </section>
  <aside id="panel" class="panel"></aside>
 </div>
-<script src="comun.js"></script><script src="comp-comun.js"></script>
+<script src="comun.js"></script><script src="reales.js"></script><script src="comp-comun.js"></script>
 <script src="tablero-datos.js"></script>
 <script src="tablero-datos2.js"></script>
 <script src="tablero-datos3.js"></script>
@@ -229,7 +229,7 @@ function bar(){const b=$('#bar');
  $('#bDel').onclick=quitar;$('#bVer').onclick=()=>acc('verificar')}
 const msgTxt=()=>pend?'Elegido <b>'+tn(pend)+'</b>. Tocá el otro borne para unirlos.':selW!==null?'Cable seleccionado. Tocá “Quitar cable” para sacarlo.':wires.length?wires.length+' cable'+(wires.length>1?'s':'')+' tendido'+(wires.length>1?'s':'')+'. Verificá cuando termines.':'Tocá un borne y después otro (o arrastrá) para tender un cable.';
 const msgCls=()=>pend?'warn':'';
-function info(){const b=$('#info');if(!selP||!K.PARTES[selP]){b.hidden=true;return}const p=K.PARTES[selP];b.hidden=false;b.innerHTML=`<button aria-label="Cerrar">✕</button><b>${p.t}</b><br>${p.d}`;b.querySelector('button').onclick=()=>{selP=null;info()}}
+function info(){const b=$('#info');if(!selP||!K.PARTES[selP]){b.hidden=true;return}const p=K.PARTES[selP];b.hidden=false;b.innerHTML=`<button aria-label="Cerrar">✕</button><b>${p.t}</b><br>${p.d}`+(window.REAL?'<br>'+REAL.boton(REAL.porParte(selP,K.PARTES)):'');b.querySelector('button').onclick=()=>{selP=null;info()}}
 /* actualizar mensaje barra cuando cambian pend/selW */
 let lastB='';setInterval(()=>{const m=msgTxt()+(selW??'')+wires.length+S.power;if(m!==lastB){lastB=m;const e=$('#msg');if(e){e.innerHTML=msgTxt();e.className='msg '+msgCls()}const d=$('#bDel');if(d)d.disabled=selW===null}},150);
 /* ---------------- ajustes ---------------- */

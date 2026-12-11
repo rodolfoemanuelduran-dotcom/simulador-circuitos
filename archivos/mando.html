@@ -61,7 +61,7 @@ input[type=range]{width:100%;accent-color:var(--bl);height:28px}.sv{float:right;
  </section>
  <aside id="panel" class="panel"></aside>
 </div>
-<script src="comun.js"></script><script>window.CIRCUITOS={};</script>
+<script src="comun.js"></script><script src="reales.js"></script><script>window.CIRCUITOS={};</script>
 <script src="mando-circuitos.js"></script>
 <script>
 (()=>{
@@ -377,7 +377,7 @@ function bar(){const b=$('#bar');let h='';if(guided!==null){const s=CK.pasos[gui
  else h+=`<div class="hint">Probá el circuito: accioná los pulsadores del esquema.</div>`;
  h+=`<button class="chip" data-r="reset">↺ Reiniciar</button><button class="chip" id="bZoom" aria-pressed="${$('#sv').classList.contains('zoom')}">🔍 Ampliar</button>`;b.innerHTML=h;$('#bZoom').onclick=e=>{const z=$('#sv').classList.toggle('zoom');e.currentTarget.setAttribute('aria-pressed',String(z));play('click')};b.querySelector('[data-r]').onclick=()=>{nuevo();guided=null;stepDone=[];play('click');panel();bar()};
  if(CAB){const d=$('#bDelW'),v=$('#bVer');if(d)d.onclick=quitarW;if(v)v.onclick=()=>{tab='cab';cabAction('verificar')}}}
-function info(){const b=$('#info');if(!sel||!CK.parts[sel]){b.hidden=true;return}const p=CK.parts[sel];b.hidden=false;b.innerHTML=`<button aria-label="Cerrar">✕</button><b>${p.t}</b><br>${p.d}`;b.querySelector('button').onclick=()=>{sel=null;info()}}
+function info(){const b=$('#info');if(!sel||!CK.parts[sel]){b.hidden=true;return}const p=CK.parts[sel];b.hidden=false;b.innerHTML=`<button aria-label="Cerrar">✕</button><b>${p.t}</b><br>${p.d}`+(window.REAL?'<br>'+REAL.boton(REAL.porParte(sel,CK.parts)):'');b.querySelector('button').onclick=()=>{sel=null;info()}}
 /* ------------------------------------------------------------------ entrada */
 let pressed=null;
 svg.addEventListener('pointerdown',e=>{audio();if(CAB&&cabDown(e))return;const a=e.target.closest('[data-act]');if(a){const k=a.dataset.act,n=a.dataset.n;
