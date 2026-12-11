@@ -1,0 +1,70 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Cableado realista</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1420;--p:#122133;--p2:#1a2d44;--tx:#f4f8ff;--mu:#a8b7ca;--line:#2b425f;--gr:#5ce0a0;--rd:#ff6b6b;--yl:#ffd65a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;overflow:hidden;background:var(--bg);color:var(--tx);font:14px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;overscroll-behavior:none;touch-action:manipulation;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit}
+header{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:5px 8px;background:#08121c;border-bottom:1px solid var(--line);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+header::-webkit-scrollbar{display:none}
+.ib{flex:0 0 auto;min-width:40px;height:40px;padding:0 9px;border:1px solid var(--line);border-radius:10px;background:var(--p2);font-size:1.05rem;cursor:pointer}
+.ib[aria-pressed=true]{background:#1d4d63;border-color:#79d9f1}.ib:disabled{opacity:.35}
+.ttl{flex:1 1 auto;min-width:90px}.ttl b{display:block;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ttl small{display:block;color:var(--mu);font-size:.68rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cols{flex:0 0 auto;display:flex;gap:6px;padding:0 4px}
+.cols button{width:32px;height:32px;border-radius:50%;border:3px solid transparent;padding:0;cursor:pointer}
+.cols button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px #79d9f1}
+.cols .tierra{background:repeating-linear-gradient(45deg,#2f9e4f 0 6px,#f2d13c 6px 12px)}
+.wrap{position:relative;flex:1 1 auto;min-height:0;background:#1b2027}
+#tab{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;display:block}
+.msg{position:absolute;left:8px;right:8px;bottom:8px;max-width:640px;margin:0 auto;padding:9px 12px;border-radius:14px;background:#0d1a2bee;border:1px solid var(--line);box-shadow:0 10px 30px #0008;font-size:.84rem}
+.msg b{display:block;font-size:.92rem;margin-bottom:2px}.msg.ok{border-color:var(--gr);background:#0f3427ee}.msg.error{border-color:var(--rd);background:#3d1820ee}
+.msg button{margin-top:6px;padding:6px 12px;border-radius:9px;border:1px solid #fff;background:#eaf8ff;color:#06101c;font-weight:700;cursor:pointer}
+.msg .x{position:absolute;right:6px;top:4px;margin:0;padding:2px 8px;border:0;background:none;color:var(--mu);font-size:1.1rem}
+.msg.mini p{display:none}
+.info{position:absolute;left:50%;top:10px;transform:translateX(-50%);max-width:min(440px,92%);padding:8px 12px;border-radius:12px;background:#0d1a2bf2;border:1px solid #79d9f1;font-size:.8rem;pointer-events:none}
+.info[hidden],.msg[hidden]{display:none}
+.giro{position:absolute;top:8px;right:8px;padding:6px 10px;border-radius:10px;background:#000a;font-size:.74rem;pointer-events:none}
+@media (orientation:landscape){.giro{display:none}}
+.sheet{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#04101bcc;padding:14px}.sheet[hidden]{display:none}
+.card{width:min(460px,100%);max-height:100%;overflow:auto;padding:16px 18px;border-radius:18px;background:var(--p);border:1px solid #79d9f1}
+.card h2{margin:0 0 6px;font-size:1.05rem}.card p{margin:6px 0;color:var(--mu)}.card li{margin:4px 0;color:var(--mu)}.card button{margin-top:8px;padding:8px 14px;border-radius:10px;border:1px solid #fff;background:#eaf8ff;color:#06101c;font-weight:700;cursor:pointer}
+/* tablero */
+.cuerpo{cursor:grab}.cuerpo.mueve{cursor:grabbing}
+.ctl{cursor:pointer}
+.borne{cursor:crosshair}
+.borne .aro{fill:none;stroke:#ffd43b;stroke-width:3;opacity:0}
+.borne.sel .aro,.borne.cerca .aro{opacity:1}
+.borne.sel .aro{animation:late 1s ease-in-out infinite}@keyframes late{50%{stroke-width:6}}
+.cab{cursor:pointer}.cab.sel .base{stroke:#fff}
+.flujo{fill:none;stroke:#fff6a8;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:2 16;animation:flujo .7s linear infinite;pointer-events:none;opacity:.95}
+@keyframes flujo{to{stroke-dashoffset:-18}}
+@media (prefers-reduced-motion:reduce){.flujo{animation:none}}
+.chispa{animation:chispa .6s ease-out forwards;pointer-events:none}@keyframes chispa{0%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(1.8)}}
+.wrap.sacude #tab{animation:sac .45s}@keyframes sac{20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(3px,2px)}}
+</style></head><body>
+<header>
+ <button class="ib" id="bVolver" aria-label="Volver al circuito" title="Volver">‹</button>
+ <div class="ttl"><b id="tit">Cableado realista</b><small id="sub">Mové las piezas, tendé los cables y probalo</small></div>
+ <div class="cols" id="cols" role="group" aria-label="Color del cable"></div>
+ <button class="ib" id="bBorrar" aria-label="Quitar el cable elegido" title="Quitar el cable elegido" disabled>🗑</button>
+ <button class="ib" id="bDeshacer" aria-label="Quitar el último cable" title="Quitar el último cable">↶</button>
+ <button class="ib" id="bFlujo" aria-label="Ver la corriente" title="Ver la corriente" aria-pressed="true">⚡</button>
+ <button class="ib" id="bSonido" aria-label="Sonido" title="Sonido" aria-pressed="true">🔊</button>
+ <button class="ib" id="bAyuda" aria-label="Cómo se usa" title="Cómo se usa">?</button>
+ <button class="ib" id="bReiniciar" aria-label="Empezar de nuevo" title="Empezar de nuevo">↻</button>
+</header>
+<div class="wrap" id="wrap">
+ <svg id="tab" viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Tablero de cableado"></svg>
+ <div class="info" id="info" hidden></div>
+ <div class="giro" id="giro">Girá el teléfono para verlo más grande · pellizcá para acercar</div>
+ <div class="msg" id="msg" role="status" aria-live="polite"><button class="x" id="msgX" aria-label="Achicar el mensaje">–</button><b id="msgH"></b><p id="msgT" style="margin:0"></p><span id="msgB"></span></div>
+ <div class="sheet" id="ayuda" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="ayT">
+  <h2 id="ayT">Cómo se usa</h2><p id="ayC"></p>
+  <ul><li><b>Cable:</b> elegí el color arriba, tocá un tornillo y arrastrá hasta otro. También podés tocar un tornillo y después el otro.</li>
+  <li><b>Mover una pieza:</b> arrastrala desde el cuerpo.</li>
+  <li><b>Accionar:</b> tocá la tecla de la llave o la palanca de la térmica.</li>
+  <li><b>Quitar un cable:</b> tocalo y después 🗑.</li>
+  <li><b>Acercar:</b> pellizcá con dos dedos o usá la rueda del mouse; arrastrá el fondo para moverte.</li></ul>
+  <button id="ayOk">Entendido</button></div></div>
+</div>
+<script src="comun.js"></script><script src="realista-datos.js"></script><script src="realista.js"></script>
+</body></html>
