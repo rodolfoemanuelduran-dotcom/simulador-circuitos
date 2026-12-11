@@ -6,15 +6,15 @@ window.REALSKIN=(function(){
  /* img, ancho y alto de la foto en px, ancho en el tablero (w), centro (cx,cy), tornillos (fracción de la foto),
     salida del cable desde el tornillo (down/up/side) y tipo de cable (rol = colores de instalación, metal = patas). */
  const P={
-  bat:{img:'bateria',iw:304,ih:268,w:104,cx:0,cy:0,pins:{p:[.11,.07],n:[.88,.07]},out:'up',lead:'pol'},
-  sw:{img:'llave',iw:216,ih:338,w:70,cx:0,cy:-8,pins:{a:[.30,.83],b:[.70,.83]},out:'down',lead:'rol',ty:62,hy:-84,hh:158},
-  sw3:{img:'llave3',iw:268,ih:294,w:92,cx:0,cy:-6,pins:{c:[.29,.83],a:[.50,.83],b:[.71,.83]},out:'down',lead:'rol',ty:64,hy:-80,hh:158},
-  lamp:{img:'foco',iw:164,ih:354,w:54,cx:0,cy:-14,pins:{a:[.13,.79],b:[.87,.79]},out:'down',lead:'rol',ty:62,hy:-86,hh:162},
+  bat:{img:'bateria',iw:304,ih:268,w:104,cx:0,cy:0,pins:{p:[.11,.07],n:[.88,.07]},out:'up',lead:'pol',ty:116,hy:-84,hh:228},
+  sw:{img:'llave',iw:216,ih:338,w:64,cx:0,cy:-6,pins:{a:[.30,.83],b:[.70,.83]},out:'down',lead:'rol',ty:58,hy:-66,hh:150},
+  sw3:{img:'llave3',iw:268,ih:294,w:88,cx:0,cy:-6,pins:{c:[.29,.83],a:[.50,.83],b:[.71,.83]},out:'down',lead:'rol',ty:60,hy:-66,hh:150},
+  lamp:{img:'foco',iw:164,ih:354,w:48,cx:0,cy:-12,pins:{a:[.13,.79],b:[.87,.79]},out:'down',lead:'rol',ty:58,hy:-70,hh:150},
   led:{img:'led',iw:268,ih:162,w:104,cx:0,cy:-4,pins:{a:[.18,.55],k:[.82,.55]},out:'side',lead:'metal'},
   res:{img:'resistor',iw:356,ih:90,w:112,cx:0,cy:0,pins:{a:[.13,.35],b:[.87,.35]},out:'side',lead:'metal'},
   fuse:{img:'fusible',iw:316,ih:110,w:112,cx:0,cy:0,pins:{a:[.13,.25],b:[.87,.25]},out:'side',lead:'rol'},
   dcm:{img:'motorcc',iw:238,ih:292,w:84,cx:4,cy:-6,pins:{a:[.24,.83],b:[.70,.83]},out:'down',lead:'pol',ty:70,hy:-76,hh:164},
-  buz:{img:'zumbador',iw:242,ih:330,w:76,cx:0,cy:-8,pins:{a:[.30,.82],b:[.70,.82]},out:'down',lead:'pol',ty:62,hy:-80,hh:160},
+  buz:{img:'zumbador',iw:242,ih:330,w:76,cx:0,cy:-8,pins:{a:[.30,.82],b:[.70,.82]},out:'down',lead:'pol',ty:60,hy:-70,hh:152},
   cal:{img:'calefactor',iw:372,ih:106,w:120,cx:0,cy:0,pins:{a:[.08,.25],b:[.92,.25]},out:'side',lead:'rol',ty:44},
   toma:{img:'toma',iw:296,ih:306,w:100,cx:10,cy:-4,pins:{L:[.28,.86],N:[.50,.86],PE:[.72,.86]},out:'down',lead:'rol'},
   rod:{img:'jabalina',iw:48,ih:380,w:16,cx:0,cy:12,pins:{p:[.5,.04]},out:'up',lead:'rol',ty:94,hy:-62,hh:170},
@@ -57,16 +57,17 @@ window.REALSKIN=(function(){
    case'bat':{const z=Z(g,.5,.3);s+=`<rect x="${n(z.x-24)}" y="${n(z.y-12)}" width="48" height="22" rx="3" fill="#15171a"/><text x="${n(z.x)}" y="${n(z.y+5)}" text-anchor="middle" style="font:800 15px system-ui,sans-serif;fill:#f4f4f4">${String(c.v).replace('.',',')}V</text>`;break}
    case'sw':case'sw3':{const on=!!o.on,a=Z(g,.24,.08,flip),b=Z(g,.76,.54,flip),x=Math.min(a.x,b.x),w=Math.abs(b.x-a.x),hh=(b.y-a.y)/2,y=on?a.y:a.y+hh;
     s+=`<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(hh)}" rx="3" fill="#000" opacity=".16"/><rect x="${n(x+3)}" y="${n(on?a.y+hh-3:a.y+hh)}" width="${n(w-6)}" height="3" fill="#fff" opacity=".5"/>`;
-    const top=g.y0-6;s+=`<rect data-sw="1" x="${n(-g.w/2-8)}" y="${n(g.y0-4)}" width="${n(g.w+16)}" height="${n(g.h*.62)}" fill="transparent" style="cursor:pointer"/><text class="tx" y="${n(top)}" style="font-size:12px;fill:var(--mu)">${c.t==='sw'?(on?'CERRADA':'ABIERTA'):'CONMUTADOR · POS. '+(on?2:1)}</text>`;break}
+    const st=c.t==='sw'?(on?'CERRADA':'ABIERTA'):'POS. '+(on?2:1),fs=o.mov?13:11,bw=st.length*fs*.7+12,bh=fs+6,z=Z(g,.5,.655);
+    s+=`<rect data-sw="1" x="${n(-g.w/2-8)}" y="${n(g.y0-4)}" width="${n(g.w+16)}" height="${n(g.h*.62)}" fill="transparent" style="cursor:pointer"/><g pointer-events="none"><rect x="${n(z.x-bw/2)}" y="${n(z.y-bh/2)}" width="${n(bw)}" height="${n(bh)}" rx="${n(bh/2)}" fill="${c.t==='sw3'?'#2d6cb0':on?'#1d8a4b':'#3a424c'}" stroke="#0d1013" stroke-opacity=".5"/><text class="rb" x="${n(z.x)}" y="${n(z.y+fs*.36)}">${st}</text></g>`;break}
    case'lamp':{const z=Z(g,.5,.22),v=Math.sqrt(lv);
     if(bk)s+=`<circle cx="${n(z.x)}" cy="${n(z.y)}" r="21" fill="#2a2a2a" opacity=".55"/><path d="M${n(z.x-9)} ${n(z.y-8)}l7 6-4 5 9 6" fill="none" stroke="#111" stroke-width="2"/>`;
     else if(lv>.01)s+=`<circle cx="${n(z.x)}" cy="${n(z.y)}" r="${n(30+46*v)}" fill="url(#rlGlow)" opacity="${n(.35+.6*v)}" pointer-events="none"/><circle cx="${n(z.x)}" cy="${n(z.y)}" r="20" fill="#fff6c8" opacity="${n(.25+.6*v)}"/><path d="M${n(z.x-7)} ${n(z.y+4)}q3.5 -10 7 0t7 0" fill="none" stroke="#ffb02e" stroke-width="2.4" opacity="${n(.4+.6*v)}"/>`;break}
    case'led':{const z=Z(g,.5,.12),on=lv>.02&&!bk;
     if(on)s+=`<circle cx="${n(z.x)}" cy="${n(z.y)}" r="${n(26+36*lv)}" fill="url(#glowR)" opacity="${n(.5+.5*Math.min(1,lv))}" pointer-events="none"/><circle cx="${n(z.x)}" cy="${n(z.y+2)}" r="9" fill="#ff8a80" opacity=".8"/>`;
-    if(bk)s+=`<circle cx="${n(z.x)}" cy="${n(z.y+3)}" r="11" fill="#222" opacity=".6"/>`;{const A=Z(g,.12,1),K=Z(g,.88,1);s+=`<text class="tx" x="${n(A.x)}" y="${n(A.y+14)}" style="font-size:12px;fill:#ff9b8f">A +</text><text class="tx" x="${n(K.x)}" y="${n(K.y+14)}" style="font-size:12px;fill:#8fd3ff">K −</text>`}break}
+    if(bk)s+=`<circle cx="${n(z.x)}" cy="${n(z.y+3)}" r="11" fill="#222" opacity=".6"/>`;{const A=Z(g,.12,1),K=Z(g,.88,1);s+=`<text class="rm" x="${n(A.x)}" y="${n(A.y+15)}" style="fill:#ff9b8f">A +</text><text class="rm" x="${n(K.x)}" y="${n(K.y+15)}" style="fill:#8fd3ff">K −</text>`}break}
    case'res':{const cols=o.bands||[];[.4085,.4640,.5255].forEach((f,i)=>{if(!cols[i])return;const a=Z(g,f-.015,0),b=Z(g,f+.015,.41);s+=`<rect x="${n(a.x)}" y="${n(a.y)}" width="${n(b.x-a.x)}" height="${n(b.y-a.y)}" fill="${cols[i]}"/><rect x="${n(a.x)}" y="${n(a.y)}" width="${n(b.x-a.x)}" height="${n(b.y-a.y)}" fill="url(#rlBand)"/>`});break}
    case'fuse':{const z=Z(g,.5,.25),I=r?Math.abs(r.i):0;
-    if(bk)s+=`<ellipse cx="${n(z.x)}" cy="${n(z.y)}" rx="20" ry="7" fill="#1b1b1b" opacity=".8"/><text class="tx" y="-22" style="font-size:12px;fill:#ff9a9a">QUEMADO</text>`;
+    if(bk)s+=`<ellipse cx="${n(z.x)}" cy="${n(z.y)}" rx="20" ry="7" fill="#1b1b1b" opacity=".8"/><text class="rm" y="-22" style="fill:#ff9a9a">QUEMADO</text>`;
     else if(I>c.amp*.8)s+=`<ellipse cx="${n(z.x)}" cy="${n(z.y)}" rx="26" ry="9" fill="#ff8a2a" opacity=".55"/>`;break}
    case'dcm':{const z=Z(g,.5,.3),run=lv>.03&&!bk,dur=Math.max(.08,.6/(.3+lv)).toFixed(2),rev=r&&r.dir<0;
     if(run)s+=`<circle cx="${n(z.x)}" cy="${n(z.y)}" r="40" fill="#d8dde3" opacity=".55" filter="url(#fB3)"/><g transform="translate(${n(z.x)} ${n(z.y)})"><g class="spin" style="animation-duration:${dur}s${rev?';animation-direction:reverse':''}"><ellipse rx="40" ry="7" fill="#e53935" opacity=".45"/><ellipse rx="7" ry="40" fill="#e53935" opacity=".25"/><circle r="5" fill="#b71c1c"/></g></g>`;break}
@@ -75,7 +76,7 @@ window.REALSKIN=(function(){
    case'toma':{if(o.plugged){const z=Z(g,.5,.32);s+=`<circle cx="${n(z.x)}" cy="${n(z.y+18)}" r="5" fill="#37c870"/>`}break}
    case'motor':{const z=Z(g,.5,.62),run=lv>.01;
     if(run)s+=`<g transform="translate(${n(z.x)} ${n(z.y)})"><circle r="30" fill="#cfd5dc" opacity=".35" filter="url(#fB3)"/><g class="spin" style="animation-duration:.25s"><path d="M0 -26L4 0 0 26-4 0ZM-26 0L0 4 26 0 0-4Z" fill="#fff" opacity=".45"/></g></g>`;
-    s+=`<text class="tx" y="${n(g.y0-8)}" style="font-size:12px;fill:${run?'var(--tvc)':'var(--mu)'}">${run?'MOTOR EN MARCHA':o.plugTo?'SIN ALIMENTACIÓN':'MOTOR · 220 V'}</text>`;break}
+    s+=`<text class="rm" y="${n(g.y0-8)}" style="fill:${run?'var(--tvc)':'var(--mu)'}">${run?'MOTOR EN MARCHA':o.plugTo?'SIN ALIMENTACIÓN':'MOTOR · 220 V'}</text>`;break}
   }
   return s;
  }
@@ -85,5 +86,7 @@ window.REALSKIN=(function(){
  function lab(t){const p=P[t];if(!p)return null;return{ty:p.ty,hy:p.hy,hh:p.hh}}
  const DEFS=`<linearGradient id="rlBand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient><radialGradient id="rlGlow"><stop offset="0" stop-color="#fff3b0" stop-opacity=".95"/><stop offset=".35" stop-color="#ffd25a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb020" stop-opacity="0"/></radialGradient>`+
   `<pattern id="realp" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="#2c3137"/><circle cx="14" cy="14" r="3.2" fill="#15181c"/><circle cx="14.6" cy="14.8" r="3.2" fill="none" stroke="#464d55" stroke-width=".8"/></pattern>`;
- return{P,geo,body,lab,plugHole,DEFS,imgs:Object.values(P).map(p=>B+p.img+'.png')};
+ /* lugar que ocupa cada pieza (foto + rótulo), para encuadrar el tablero en el teléfono y al arrastrar */
+ const EXT={sw:[-64,64,-62,80],sw3:[-64,64,-62,82],lamp:[-64,64,-66,80],buz:[-64,64,-62,82],dcm:[-66,84,-58,92],cal:[-64,64,-34,66],rod:[-44,44,-56,116],src:[-60,64,-86,124],toma:[-64,64,-78,116],bat:[-56,56,-76,138],led:[-64,64,-48,72]};
+ return{P,geo,body,lab,plugHole,DEFS,EXT,imgs:Object.values(P).map(p=>B+p.img+'.png')};
 })();
