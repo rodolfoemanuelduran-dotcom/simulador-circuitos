@@ -55,7 +55,7 @@ Object.values(window.TABLEROS).forEach(B=>{const L=LAY[B.id];if(!L)return;const 
 /* ---- dibujo ---- */
 const pill=(x,y,t,col)=>{const w=t.length*7+14;return`<g pointer-events="none"><rect x="${x-w/2}" y="${y-9}" width="${w}" height="18" rx="9" fill="${col}" stroke="#0b0e11" stroke-width="1.5"/><text x="${x}" y="${y+4}" text-anchor="middle" style="font:800 10.5px system-ui;fill:#fff">${t}</text></g>`};
 const im=(P,extra)=>`<image href="${SRC(P.img)}" x="${P.x}" y="${P.y}" width="${P.w.toFixed(1)}" height="${P.h}" preserveAspectRatio="none"${extra||''}/>`;
-const sh=P=>`<rect x="${P.x+5}" y="${P.y+7}" width="${P.w.toFixed(1)}" height="${P.h}" rx="8" fill="#000" opacity=".22" pointer-events="none"/>`;
+const SH='filter:drop-shadow(3px 6px 5px rgba(0,0,0,.38))';
 function piece(c,P){const S=c.S,hl=c.selP===P.part?' class="hl"':'',X=f=>P.x+f*P.w,Y=f=>P.y+f*P.h;let s='',ov='';
  if(P.k==='km'||P.k==='ka'){const n=P.part,arm=S.arms[n]||0,on=!!S.coils[n],burnt=!!S.burnt[n];
   if(P.aux){const ax=P.aux.x,aw=P.aux.w;s+=`<rect x="${ax}" y="${Y(.06)}" width="${aw}" height="${P.h*.88}" rx="4" fill="#d5d9de" stroke="#7d858f" stroke-width="1.5"/><rect x="${ax+3}" y="${Y(.06)+P.h*.36}" width="${aw-6}" height="${P.h*.16}" rx="2" fill="#eef1f4" stroke="#9aa2ab"/><text x="${ax+aw/2}" y="${Y(.06)+P.h*.46}" text-anchor="middle" style="font:800 8px system-ui;fill:#33404d" pointer-events="none">NC</text>`}
@@ -90,10 +90,10 @@ function piece(c,P){const S=c.S,hl=c.selP===P.part?' class="hl"':'',X=f=>P.x+f*P
   if(P.k==='m1')s+=`<rect x="${X(.28)}" y="${Y(.045)}" width="${P.w*.37}" height="${P.h*.12}" rx="4" fill="#e8e1cc" stroke="#6f6a58" stroke-width="1.5"/>`;
   ov+=`<g transform="rotate(${c.S.rot} ${cx} ${cy})"><circle cx="${cx}" cy="${cy}" r="${r}" fill="#9aa4ae" stroke="#30363d" stroke-width="2"/><path d="M${cx} ${cy-r}V${cy+r}" stroke="#30363d" stroke-width="3"/><circle cx="${cx}" cy="${cy-r*.62}" r="2.4" fill="#d6342c"/></g>`;
   const run=c.S.mode&&c.S.mode!=='parado';ov+=pill(X(.5),P.y+P.h+12,run?(c.S.mode==='estrella'?'GIRA · ESTRELLA':c.S.mode==='triangulo'?'GIRA · TRIÁNGULO':'GIRA'):'QUIETO',run?'#1f6e46':'#4b5866')}
- const flt=P.k==='pm2'?' style="filter:hue-rotate(-75deg) saturate(1.4)"':'';
- return`<g data-p="${P.part}"${hl}>${sh(P)}${im(P,flt)}${s}<g pointer-events="none">${ov}</g></g>`}
+ const flt=` style="${P.k==='pm2'?'filter:hue-rotate(-75deg) saturate(1.4) drop-shadow(3px 6px 5px rgba(0,0,0,.38))':SH}"`;
+ return`<g data-p="${P.part}"${hl}>${im(P,flt)}${s}<g pointer-events="none">${ov}</g></g>`}
 function fuses(c,P){const hl=c.selP===P.part?' class="hl"':'',L=P.L,th=L*110/316;let s='';
- P.cols.forEach(cx=>{const cy=P.y+L/2;s+=`<g transform="rotate(90 ${cx} ${cy})"><image href="${SRC('fusible')}" x="${cx-L/2}" y="${cy-th/2}" width="${L}" height="${th.toFixed(1)}" preserveAspectRatio="none"/>${c.S.blown?`<path d="M${cx-14} ${cy-3}l10 6l8 -6l9 6" stroke="#222" stroke-width="2.4" fill="none"/>`:''}</g>`});
+ P.cols.forEach(cx=>{const cy=P.y+L/2;s+=`<g transform="rotate(90 ${cx} ${cy})"><image href="${SRC('fusible')}" x="${cx-L/2}" y="${cy-th/2}" width="${L}" height="${th.toFixed(1)}" preserveAspectRatio="none" style="${SH}"/>${c.S.blown?`<path d="M${cx-14} ${cy-3}l10 6l8 -6l9 6" stroke="#222" stroke-width="2.4" fill="none"/>`:''}</g>`});
  return`<g data-p="${P.part}"${hl}>${s}</g>`+(c.S.blown?pill(122,240,'FUSIBLE QUEMADO','#7a1f1f'):'')}
 /* uniones de cobre entre el contactor y el relé térmico acoplado */
 function copper(K,pl){const km=pl.find(p=>p.part==='KM1'),th=pl.find(p=>p.part==='F2');if(!km||!th)return'';let s='';
@@ -103,7 +103,7 @@ function copper(K,pl){const km=pl.find(p=>p.part==='KM1'),th=pl.find(p=>p.part==
 function rails(pl){const r=[];pl.forEach(P=>{if(!/^(km|ka|th|q|mcb|kt)$/.test(P.k))return;const y=P.y+P.h*.5-8;const g=r.find(q=>Math.abs(q[1]-y)<40);const x0=P.x-10,x1=P.x+P.w+(P.aux?34:0)+10;if(g){g[0]=Math.min(g[0],x0);g[2]=Math.max(g[0]+g[2],x1)-g[0];g[1]=Math.round((g[1]+y)/2)}else r.push([x0,y,x1-x0])});return r}
 const labf=p=>String(p.lab).split('/')[0];
 function dibujar(c){const K=c.K,pl=K.realLayout||[];let s=U.X1(c,K.T['X1.S']?null:['R','N']);
- const door=pl.filter(P=>P.x>=700),plate=pl.filter(P=>P.x<700);
+ const door=pl.filter(P=>P.x>=700),plate=pl.filter(P=>!(P.x>=700));
  s+=copper(K,pl);
  plate.forEach(P=>{s+=P.k==='fus'?fuses(c,P):piece(c,P)});
  door.forEach(P=>{s+=piece(c,P)});
