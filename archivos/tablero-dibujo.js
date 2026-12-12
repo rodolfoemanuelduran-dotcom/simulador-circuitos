@@ -50,7 +50,7 @@ function routeAll(wires,T,obst,zones){const key=wires.map(w=>w.id+':'+w.a+'>'+w.
   const last=clean[clean.length-1];d+=`L${last[0]} ${last[1]}`;out[w.id]=d});
  ROUTE_KEY=key;ROUTE_CACHE=out;return out}
 
-function base(c,comps,o){const {S,wires,pend,drag,selW,hint,focusW,selP,t,T,K,W,CH,wview}=c;o=o||{};
+function base(c,comps,o){const {S,wires,pend,drag,selW,hint,focusW,selP,t,T,K,W,CH,wview}=c;o=o||{};const SR=o.sr||10.5;
  let s=CH.DEFS+GRAD;
  const pw=o.pw||672,dx=pw+40;
  s+=`<rect x="20" y="46" width="${pw}" height="502" rx="10" fill="url(#gPlaca)" stroke="#6b7480" stroke-width="3"/>`;
@@ -59,9 +59,10 @@ function base(c,comps,o){const {S,wires,pend,drag,selW,hint,focusW,selP,t,T,K,W,
  s+=`<rect x="${dx}" y="46" width="${988-dx}" height="502" rx="10" fill="url(#gDoor)" stroke="#5c6570" stroke-width="3"/><text x="${(dx+988)/2}" y="38" class="lab c t" pointer-events="none">PUERTA</text>`;
  [90,260,430].forEach(y=>s+=`<rect x="${dx-8}" y="${y}" width="10" height="46" rx="3" fill="#6a7582"/>`);
  (o.rails||[[30,92,300],[30,170,300],[30,300,300],[30,438,300]]).forEach(r=>s+=rail(r[0],r[1],r[2]));
+ s+=o.under||'';
  s+=comps;
  /* cables */
- const routes=routeAll(wires,T,(window.DIBUJOS[K.dibujo]||{}).obst||[],o.zones||[[20,46,672,502],[712,46,276,502]]);
+ const routes=routeAll(wires,T,o.obst||(window.DIBUJOS[K.dibujo]||{}).obst||[],o.zones||[[20,46,672,502],[712,46,276,502]]);
  const path=(a,b,w)=>routes[w.id]||`M${T[a].x} ${T[a].y}L${T[b].x} ${T[b].y}`;
  const liveRoots=S.live?Object.values(S.rt||{}):[];
  wires.forEach(w=>{const d=path(w.a,w.b,w),col=w.col?K.COLORS[w.col]:(w.ref>=0?K.COLORS[W[w.ref][2]]:'#c04fd8'),sel=w.id===selW,lv=S.live&&S.uf&&liveRoots.includes(S.uf.f(w.a)),dark=col==='#34363c';const kk=w.col||(w.ref>=0?W[w.ref][2]:'X'),isP=(kk==='R'||kk==='S'||kk==='T'),vis=!wview||wview==='todos'||(wview==='pot'&&isP)||(wview==='mando'&&!isP)||sel;
@@ -70,9 +71,9 @@ function base(c,comps,o){const {S,wires,pend,drag,selW,hint,focusW,selP,t,T,K,W,
  const used={};wires.forEach(w=>{used[w.a]=1;used[w.b]=1});
  const hh=hint||(focusW!==null?W[focusW]:null);
  Object.keys(T).forEach(id=>{const p=T[id],pe=pend===id,hn=hh&&(hh[0]===id||hh[1]===id),u=used[id];
-  s+=`<g pointer-events="none">${hn?`<circle cx="${p.x}" cy="${p.y}" r="20" fill="none" stroke="#ffd65a" stroke-width="4" class="pulse"/>`:''}${pe?`<circle cx="${p.x}" cy="${p.y}" r="17" fill="#ffd65a" opacity=".5"/>`:''}${CH.screw(p.x,p.y,10.5,(p.x*7+p.y*3)%90)}${u?`<circle cx="${p.x}" cy="${p.y}" r="3.6" fill="#101418"/>`:''}</g>`;
-  const ly=p.d==='d'?p.y+23:p.y-15;
-  s+=`<text x="${p.x}" y="${ly}" class="lab c s" pointer-events="none" style="fill:#f1f5f9;paint-order:stroke;stroke:#10151a;stroke-width:3.2px">${p.lab}</text>`});
+  s+=`<g pointer-events="none">${hn?`<circle cx="${p.x}" cy="${p.y}" r="20" fill="none" stroke="#ffd65a" stroke-width="4" class="pulse"/>`:''}${pe?`<circle cx="${p.x}" cy="${p.y}" r="17" fill="#ffd65a" opacity=".5"/>`:''}${CH.screw(p.x,p.y,SR,(p.x*7+p.y*3)%90)}${u?`<circle cx="${p.x}" cy="${p.y}" r="3.6" fill="#101418"/>`:''}</g>`;
+  const ly=p.d==='d'?p.y+SR+12.5:p.y-SR-4.5;
+  s+=`<text x="${p.x}" y="${ly}" class="lab c s" pointer-events="none" style="fill:#f1f5f9;paint-order:stroke;stroke:#10151a;stroke-width:3.2px">${o.labf?o.labf(p):p.lab}</text>`});
  if(drag){const A=T[drag.from];s+=`<path d="M${A.x} ${A.y}L${drag.x} ${drag.y}" stroke="#ffd65a" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 9" pointer-events="none"/><circle cx="${drag.x}" cy="${drag.y}" r="7" fill="#ffd65a" pointer-events="none"/>`}
  if(S.power&&S.short)s+=`<g pointer-events="none" class="pulse"><rect x="190" y="2" width="320" height="30" rx="8" fill="#c0392b"/><text x="350" y="23" class="lab c" style="fill:#fff">⚡ CORTOCIRCUITO ${S.short}</text></g>`;
  s+=S.power?`<text x="${20+pw/2}" y="548" class="lab c s" pointer-events="none" style="fill:#ff6b6b">⚠ TABLERO ENERGIZADO · 380 V</text>`:`<text x="${20+pw/2}" y="548" class="lab c s" pointer-events="none" style="opacity:.75">Tablero SIN TENSIÓN · es seguro cablear</text>`;
@@ -191,6 +192,9 @@ window.DIBUJOS.temporizado=function(c){let s='';
  s+=X1(c)+guardamotor(c)+contactor(c,'KM1',40,266,{lw:170,part:'KM1'})+rele(c,'KA1',340,'RELÉ AUXILIAR KA1','1 NA · 220 V')+temporiz(c,490)+motor(c,378);
  s+=pulsador(c,'S0',790,'cRed','O','PARADA')+pulsador(c,'S1',900,'cGreen','I','MARCHA')+doorNote+bloque(c,'S0',790,true)+bloque(c,'S1',900,false);
  return base(c,s,{rails:[[30,92,300],[30,170,300],[30,300,640]]})};
+
+/* piezas compartidas con el modo realista (tablero-real.js) */
+window.DIBUJOS._util={base,X1,selectora,txt,GRAD};
 
 /* ---- obstáculos para el enrutado de cables (rectángulos [x,y,w,h] de los aparatos) ---- */
 const X1R=[[46,62,152,52],[276,62,48,52]],X1F=[[46,62,48,52],[276,62,48,52]],FUS=[[48,124,148,100]],GM=[[40,118,212,110]],KM=[[40,240,266,148]],F2B=[[40,388,266,104]],MOT=[[378,388,316,146]];

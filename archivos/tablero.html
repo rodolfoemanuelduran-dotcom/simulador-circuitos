@@ -44,6 +44,7 @@ header.top{flex:0 0 auto;display:flex;align-items:center;gap:8px;min-height:46px
 <header class="top">
  <div class="ttl"><h1 id="title">Tablero</h1><small id="sub"></small></div>
  <div class="tools">
+  <button id="bReal" title="Cableado realista: aparatos con fotos" aria-label="Cableado realista" aria-pressed="false">🔌</button>
   <button id="bPanel" title="Mostrar u ocultar el panel" aria-label="Panel" aria-pressed="true">☰</button>
   <button id="bSound" title="Sonidos" aria-label="Sonidos" aria-pressed="true">🔊</button>
   <button id="bTheme" class="solo" title="Fondo claro u oscuro" aria-label="Cambiar tema">◐</button>
@@ -65,6 +66,7 @@ header.top{flex:0 0 auto;display:flex;align-items:center;gap:8px;min-height:46px
 <script src="tablero-datos2.js"></script>
 <script src="tablero-datos3.js"></script>
 <script src="tablero-dibujo.js"></script>
+<script src="tablero-real.js"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),svg=$('#st'),TB=window.TABLEROS;
@@ -249,6 +251,11 @@ const phone=()=>matchMedia('(max-width:950px)').matches;
 function setPanel(o){$('#panel').classList.toggle('closed',!o);$('#bPanel').setAttribute('aria-pressed',String(o))}
 $('#bPanel').onclick=()=>setPanel($('#panel').classList.contains('closed'));
 document.title=K.titulo;$('#title').textContent=K.titulo;$('#sub').textContent='Mando de motores · Tableros para cablear';
+/* cableado realista (fotos): mismo tablero, mismos cables */
+const RKEY='tablero-cables-'+cid;
+try{const g=sessionStorage.getItem(RKEY);if(g){sessionStorage.removeItem(RKEY);JSON.parse(g).forEach(w=>{if(T[w.a]&&T[w.b]){wires.push({id:wid++,a:w.a,b:w.b,ref:W.findIndex(x=>(x[0]===w.a&&x[1]===w.b)||(x[0]===w.b&&x[1]===w.a)),col:w.col||null})}})}}catch{}
+$('#bReal').setAttribute('aria-pressed',String(!!window.TABLERO_REAL));$('#bReal').title=window.TABLERO_REAL?'Volver al dibujo del tablero':'Cableado realista: aparatos con fotos';
+$('#bReal').onclick=()=>{try{sessionStorage.setItem(RKEY,JSON.stringify(wires.map(w=>({a:w.a,b:w.b,col:w.col}))))}catch{}const u=new URL(location.href);if(window.TABLERO_REAL)u.searchParams.delete('real');else u.searchParams.set('real','1');location.replace(u.href)};
 apply();setPanel(!phone());panel();bar();info();requestAnimationFrame(loop);
 window.__tab={K,S:()=>S,wires:()=>wires,addWire,verificar,solve,paso,press:(n,v)=>{S.btn[n]=v},sel:(n,v)=>{S.sel[n]=v},set:(k,v)=>{S[k]=v},power:v=>{S.power=v},render:()=>{solve();render()},auto:()=>acc('auto'),clear:()=>acc('limpiar')};
 })();
