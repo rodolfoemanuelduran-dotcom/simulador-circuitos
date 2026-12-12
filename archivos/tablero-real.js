@@ -89,7 +89,7 @@ function piece(c,P){const S=c.S,hl=c.selP===P.part?' class="hl"':'',X=f=>P.x+f*P
  else if(P.k==='m3'||P.k==='m1'){const cx=X(P.k==='m3'?.49:.47),cy=Y(P.k==='m3'?.80:.62),r=P.w*.075;
   if(P.k==='m1')s+=`<rect x="${X(.28)}" y="${Y(.045)}" width="${P.w*.37}" height="${P.h*.12}" rx="4" fill="#e8e1cc" stroke="#6f6a58" stroke-width="1.5"/>`;
   ov+=`<g transform="rotate(${c.S.rot} ${cx} ${cy})"><circle cx="${cx}" cy="${cy}" r="${r}" fill="#9aa4ae" stroke="#30363d" stroke-width="2"/><path d="M${cx} ${cy-r}V${cy+r}" stroke="#30363d" stroke-width="3"/><circle cx="${cx}" cy="${cy-r*.62}" r="2.4" fill="#d6342c"/></g>`;
-  const run=c.S.mode&&c.S.mode!=='parado';ov+=pill(X(.5),P.y+P.h+12,run?(c.S.mode==='estrella'?'GIRA · ESTRELLA':c.S.mode==='triangulo'?'GIRA · TRIÁNGULO':'GIRA'):'QUIETO',run?'#1f6e46':'#4b5866')}
+  const run=c.S.mode&&c.S.mode!=='parado';ov+=pill(X(.5),Math.min(P.y+P.h+12,536),run?(c.S.mode==='estrella'?'GIRA · ESTRELLA':c.S.mode==='triangulo'?'GIRA · TRIÁNGULO':'GIRA'):'QUIETO',run?'#1f6e46':'#4b5866')}
  const flt=` style="${P.k==='pm2'?'filter:hue-rotate(-75deg) saturate(1.4) drop-shadow(3px 6px 5px rgba(0,0,0,.38))':SH}"`;
  return`<g data-p="${P.part}"${hl}>${im(P,flt)}${s}<g pointer-events="none">${ov}</g></g>`}
 function fuses(c,P){const hl=c.selP===P.part?' class="hl"':'',L=P.L,th=L*110/316;let s='';
